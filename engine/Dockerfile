@@ -1,4 +1,4 @@
-FROM python:3.13.11-alpine3.22 AS base
+FROM python:3.13.16-alpine3.24 AS base
 ARG TARGETPLATFORM
 
 # Create a group and user to run an app
@@ -24,7 +24,7 @@ COPY ./requirements.txt ./
 RUN pip install -U uv setuptools pip
 
 # make sure we are using the correct Python version
-RUN uv python pin 3.13.11
+RUN uv python pin 3.13.16
 
 # TODO: figure out how to get this to work.. see comment in .github/workflows/e2e-tests.yml
 # https://stackoverflow.com/a/71846527
