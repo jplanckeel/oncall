@@ -199,7 +199,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: grafana-plugin/go.mod
-      - run: cd grafana-plugin && go test ./pkg/...
+      - run: cd grafana-plugin && go test -race ./pkg/...
 
   unit-test-backend-mysql-rabbitmq:
     name: "Backend Tests: MySQL + RabbitMQ (RBAC enabled: ${{ matrix.rbac_enabled }})"
