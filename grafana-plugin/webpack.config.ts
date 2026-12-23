@@ -1,60 +1,57 @@
-import { Configuration, EnvironmentPlugin } from 'webpack';
+import { Configuration, EnvironmentPlugin, RuleSetRule } from 'webpack';
 import LiveReloadPlugin from 'webpack-livereload-plugin';
-import { mergeWithRules, CustomizeRule } from 'webpack-merge';
 
 import grafanaConfig from './.config/webpack/webpack.config';
 
-const config = async (env): Promise<Configuration> => {
-  const baseConfig = await grafanaConfig(env);
-  const customConfig = {
-    module: {
-      rules: [
-        {
-          test: /\.[tj]sx?$/,
-          use: {
-            options: {
-              jsc: {
-                parser: {
-                  decorators: true,
-                },
-              },
-            },
+type Rule = RuleSetRule & { use?: any };
+
+const cssLoader = (env) => ({
+  loader: 'css-loader',
+  options: {
+    modules: {
+      auto: true,
+      localIdentName: env.development ? '[path][name]__[local]' : '[name]__[hash:base64]',
+    },
+  },
+});
+
+// Customise the rules of the scaffolded config in place: enable decorators (mobx) in swc and CSS modules
+const customizeRules = (rules: Rule[], env) =>
+  rules.map((rule) => {
+    const test = String(rule.test);
+
+    if (test === String(/\.[tj]sx?$/) && rule.use?.loader === 'swc-loader') {
+      return {
+        ...rule,
+        use: {
+          ...rule.use,
+          options: {
+            ...rule.use.options,
+            jsc: { ...rule.use.options.jsc, parser: { ...rule.use.options.jsc.parser, decorators: true } },
           },
         },
-        {
-          test: /\.s[ac]ss$/,
-          use: [
-            'style-loader',
-            {
-              loader: 'css-loader',
-              options: {
-                modules: {
-                  auto: true,
-                  localIdentName: env.development ? '[path][name]__[local]' : '[name]__[hash:base64]',
-                },
-              },
-            },
-            'sass-loader',
-          ],
-        },
-        {
-          test: /\.css$/,
-          use: [
-            'style-loader',
-            {
-              loader: 'css-loader',
-              options: {
-                modules: {
-                  auto: true,
-                  localIdentName: env.development ? '[path][name]__[local]' : '[name]__[hash:base64]',
-                },
-              },
-            },
-          ],
-        },
-      ],
+      };
+    }
+    if (test === String(/\.s[ac]ss$/)) {
+      return { ...rule, use: ['style-loader', cssLoader(env), 'sass-loader'] };
+    }
+    if (test === String(/\.css$/)) {
+      return { ...rule, use: ['style-loader', cssLoader(env)] };
+    }
+    return rule;
+  });
+
+const config = async (env): Promise<Configuration> => {
+  const baseConfig = await grafanaConfig(env);
+
+  return {
+    ...baseConfig,
+    module: {
+      ...baseConfig.module,
+      rules: customizeRules((baseConfig.module?.rules || []) as Rule[], env),
     },
     watchOptions: {
+      ...baseConfig.watchOptions,
       ignored: ['**/node_modules/', '**/dist'],
     },
     plugins: [
@@ -75,19 +72,6 @@ const config = async (env): Promise<Configuration> => {
       }),
     ],
   };
-
-  return mergeWithRules({
-    module: {
-      rules: {
-        test: CustomizeRule.Match,
-        use: CustomizeRule.Merge,
-      },
-    },
-    watchOptions: {
-      use: CustomizeRule.Merge,
-    },
-    plugins: CustomizeRule.Replace,
-  })(baseConfig, customConfig);
 };
 
 export default config;

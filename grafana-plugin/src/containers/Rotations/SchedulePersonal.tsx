@@ -7,10 +7,11 @@ import dayjs from 'dayjs';
 import { PLUGIN_ROOT, StackSize } from 'helpers/consts';
 import { useIsLoading } from 'helpers/hooks';
 import { observer } from 'mobx-react';
-import { useNavigate } from 'react-router-dom-v5-compat';
-import { CSSTransition, TransitionGroup } from 'react-transition-group';
+import { useNavigate } from 'react-router-dom';
+import { TransitionGroup } from 'react-transition-group';
 
 import { Avatar } from 'components/Avatar/Avatar';
+import { CSSTransitionWithRef } from 'components/CSSTransitionWithRef/CSSTransitionWithRef';
 import { RenderConditionally } from 'components/RenderConditionally/RenderConditionally';
 import { Text } from 'components/Text/Text';
 import { Rotation } from 'containers/Rotation/Rotation';
@@ -154,7 +155,11 @@ const _SchedulePersonal: FC<SchedulePersonalProps> = observer(({ userPk, onSlotC
           {shifts?.length ? (
             shifts.map(({ events }, index) => {
               return (
-                <CSSTransition key={index} timeout={DEFAULT_TRANSITION_TIMEOUT} classNames={{ ...animationStyles }}>
+                <CSSTransitionWithRef
+                  key={index}
+                  timeout={DEFAULT_TRANSITION_TIMEOUT}
+                  classNames={{ ...animationStyles }}
+                >
                   <Rotation
                     scheduleView={ScheduleView.OneWeek}
                     simplified
@@ -165,13 +170,13 @@ const _SchedulePersonal: FC<SchedulePersonalProps> = observer(({ userPk, onSlotC
                     handleOpenSchedule={openSchedule}
                     showScheduleNameAsSlotTitle
                   />
-                </CSSTransition>
+                </CSSTransitionWithRef>
               );
             })
           ) : (
-            <CSSTransition key={0} timeout={DEFAULT_TRANSITION_TIMEOUT} classNames={{ ...animationStyles }}>
+            <CSSTransitionWithRef key={0} timeout={DEFAULT_TRANSITION_TIMEOUT} classNames={{ ...animationStyles }}>
               <Rotation events={[]} emptyText={emptyRotationsText} />
-            </CSSTransition>
+            </CSSTransitionWithRef>
           )}
         </TransitionGroup>
       </div>

@@ -3,6 +3,8 @@ import React from 'react';
 import { cx } from '@emotion/css';
 import { useStyles2 } from '@grafana/ui';
 
+import { useSortableItem } from 'components/SortableList/SortableItemContext';
+
 import { getTimelineStyles } from './Timeline.styles';
 
 export interface TimelineItemProps {
@@ -28,9 +30,11 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
   number,
 }) => {
   const styles = useStyles2(getTimelineStyles);
+  // when rendered in a SortableItem, this is the node moved while dragging
+  const sortableItem = useSortableItem();
 
   return (
-    <li className={cx(styles.item, className)}>
+    <li className={cx(styles.item, className)} ref={sortableItem?.setNodeRef} style={sortableItem?.style}>
       {!isDisabled && (
         <div
           className={cx(styles.dot, backgroundClassName || '')}

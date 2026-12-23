@@ -172,6 +172,7 @@ export const UserSettings = observer(({ id, onHide, tab = UserSettingsTab.UserIn
   return (
     <>
       <Modal
+        ariaLabel="User settings"
         title={title}
         className={cx(styles.modal, styles.modalWide)}
         isOpen

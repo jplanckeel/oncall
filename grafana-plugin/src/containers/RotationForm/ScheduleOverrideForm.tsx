@@ -5,8 +5,9 @@ import { IconButton, Stack, Field, Button, useTheme2, useStyles2 } from '@grafan
 import dayjs from 'dayjs';
 import { StackSize } from 'helpers/consts';
 import { useDebouncedCallback, useIsLoading, useResize } from 'helpers/hooks';
-import Draggable, { DraggableData, DraggableEvent } from 'react-draggable';
+import { DraggableData, DraggableEvent } from 'react-draggable';
 
+import { DraggableModalContent } from 'components/Modal/DraggableModalContent';
 import { Modal } from 'components/Modal/Modal';
 import { Tag } from 'components/Tag/Tag';
 import { Text } from 'components/Text/Text';
@@ -212,7 +213,8 @@ export const ScheduleOverrideForm: FC<RotationFormProps> = (props) => {
       width="430px"
       onDismiss={onHide}
       contentElement={(props, children) => (
-        <Draggable
+        <DraggableModalContent
+          contentProps={props}
           handle=".drag-handler"
           defaultClassName="draggable"
           positionOffset={{ x: 0, y: offsetTop }}
@@ -221,8 +223,8 @@ export const ScheduleOverrideForm: FC<RotationFormProps> = (props) => {
           onStart={onDraggableInit}
           onStop={(_e, data) => setDraggablePosition({ x: data.x, y: data.y })}
         >
-          <div {...props}>{children}</div>
-        </Draggable>
+          {children}
+        </DraggableModalContent>
       )}
     >
       <Stack direction="column">

@@ -9,7 +9,7 @@ function isSameFolder(path) {
 }
 
 function getAbsolutePath(relativePath, context) {
-  return path.relative(`${context.getCwd()}/src`, path.join(path.dirname(context.getFilename()), relativePath));
+  return path.relative(`${(context.cwd ?? context.getCwd())}/src`, path.join(path.dirname((context.filename ?? context.getFilename())), relativePath));
 }
 
 const message = 'import statements should have an absolute path';
@@ -18,6 +18,13 @@ module.exports = {
   meta: {
     type: 'layout',
     fixable: 'code',
+    schema: [
+      {
+        type: 'object',
+        properties: { allowSameFolder: { type: 'boolean' } },
+        additionalProperties: false,
+      },
+    ],
   },
   create: function (context) {
     const { allowSameFolder } = context.options[0] || {};

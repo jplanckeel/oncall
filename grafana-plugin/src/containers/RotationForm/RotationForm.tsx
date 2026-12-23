@@ -18,9 +18,10 @@ import dayjs from 'dayjs';
 import { GRAFANA_HEADER_HEIGHT, StackSize } from 'helpers/consts';
 import { useDebouncedCallback, useIsLoading, useResize } from 'helpers/hooks';
 import { observer } from 'mobx-react';
-import Draggable, { DraggableData, DraggableEvent } from 'react-draggable';
+import { DraggableData, DraggableEvent } from 'react-draggable';
 
 import { Block } from 'components/GBlock/Block';
+import { DraggableModalContent } from 'components/Modal/DraggableModalContent';
 import { Modal } from 'components/Modal/Modal';
 import { Tag } from 'components/Tag/Tag';
 import { Text } from 'components/Text/Text';
@@ -541,7 +542,8 @@ export const RotationForm = observer((props: RotationFormProps) => {
         width="430px"
         onDismiss={onHide}
         contentElement={(props, children) => (
-          <Draggable
+          <DraggableModalContent
+            contentProps={props}
             handle=".drag-handler"
             defaultClassName={'draggable'}
             positionOffset={{ x: 0, y: offsetTop }}
@@ -550,8 +552,8 @@ export const RotationForm = observer((props: RotationFormProps) => {
             onStart={onDraggableInit}
             onStop={(_e, data) => setDraggablePosition({ x: data.x, y: data.y })}
           >
-            <div {...props}>{children}</div>
-          </Draggable>
+            {children}
+          </DraggableModalContent>
         )}
       >
         <div data-testid="rotation-form">

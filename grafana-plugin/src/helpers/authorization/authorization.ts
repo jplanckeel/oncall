@@ -84,13 +84,20 @@ export const userHasMinimumRequiredRole = (minimumRoleRequired: OrgRole): boolea
   roleMapping[contextSrv.user.orgRole] <= roleMapping[minimumRoleRequired];
 
 /**
+ * The `accessControlOnCall` feature toggle went GA and was removed from Grafana: RBAC is always on in the Grafana
+ * versions this plugin supports. The toggle is only honoured when explicitly disabled.
+ */
+export const isRbacEnabled = (): boolean =>
+  (config.featureToggles as Record<string, boolean | undefined>).accessControlOnCall !== false;
+
+/**
  * See here for more info on the hasAccess method
  * https://github.com/grafana/grafana/blob/main/public/app/core/services/context_srv.ts#L165-L170
  *
  * As a fallback (second argument), for cases where RBAC is not enabled for a grafana instance, rely on basic roles
  */
 export const isUserActionAllowed = ({ permission, fallbackMinimumRoleRequired }: UserAction): boolean =>
-  config.featureToggles.accessControlOnCall
+  isRbacEnabled()
     ? !!contextSrv.user.permissions?.[permission]
     : userHasMinimumRequiredRole(fallbackMinimumRoleRequired);
 
@@ -99,7 +106,7 @@ export const isUserActionAllowed = ({ permission, fallbackMinimumRoleRequired }:
  * depending on whether or not RBAC is enabled/disabled
  */
 export const determineRequiredAuthString = ({ permission, fallbackMinimumRoleRequired }: UserAction): string =>
-  config.featureToggles.accessControlOnCall ? `${permission} permission` : `${fallbackMinimumRoleRequired} role`;
+  isRbacEnabled() ? `${permission} permission` : `${fallbackMinimumRoleRequired} role`;
 
 /**
  * Can be used to generate a user-friendly message about which permission is missing. Method is RBAC-aware

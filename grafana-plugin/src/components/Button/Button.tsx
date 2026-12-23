@@ -4,18 +4,20 @@ import { css } from '@emotion/css';
 import { Button as GrafanaButton, ButtonProps as GrafanaButtonProps, useStyles2 } from '@grafana/ui';
 import cn from 'classnames';
 
-interface ButtonProps extends GrafanaButtonProps {
+// GrafanaButtonProps is a union (a button without children needs an aria-label or a tooltip), so it can't be
+// extended by an interface
+type ButtonProps = GrafanaButtonProps & {
   showAsLink?: boolean;
-}
+};
 
-export const Button: FC<ButtonProps> = ({ showAsLink, ...props }) => {
+export const Button: FC<ButtonProps> = ({ showAsLink, className, fill, ...props }) => {
   const styles = useStyles2(getStyles);
 
   return (
     <GrafanaButton
-      {...props}
-      className={cn({ [styles.asLink]: showAsLink }, props.className)}
-      fill={showAsLink ? 'text' : props.fill}
+      {...(props as GrafanaButtonProps)}
+      className={cn({ [styles.asLink]: showAsLink }, className)}
+      fill={showAsLink ? 'text' : fill}
     />
   );
 };
