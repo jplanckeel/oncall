@@ -23,13 +23,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Collect Workflow Telemetry
-        uses: catchpoint/workflow-telemetry-action@94c3c3d9567a0205de6da68a76c428ce4e769af1 #v2.0.0
-        with:
-          comment_on_pr: false
-          proc_trace_chart_show: false
-          proc_trace_table_show: false
-
       - name: Install Kind
         uses: helm/kind-action@0025e74a8c7512023d06dc019c617aa3cf561fde #v1.10.0
         with:
