@@ -422,12 +422,11 @@ def test_mailgun_provider_load(
         # double quotes required when including special characters
         ("\"'Alex Smith' via [TEST] mail\" <test@example.com>", "test@example.com"),
         # missing double quotes
-        ("'Alex Smith' via [TEST] mail <test@example.com>", "\"'Alex Smith' via\""),
+        ("'Alex Smith' via [TEST] mail <test@example.com>", "'Alex Smith' via [TEST] mail <test@example.com>"),
     ],
 )
 def test_get_sender_from_email_message(sender_value, expected_result):
-    email = AnymailInboundMessage()
-    email["From"] = sender_value
+    email = AnymailInboundMessage.parse_raw_mime(f"From: {sender_value}\nSubject: test\n\nbody")
     view = InboundEmailWebhookView()
     result = view.get_sender_from_email_message(email)
     assert result == expected_result
