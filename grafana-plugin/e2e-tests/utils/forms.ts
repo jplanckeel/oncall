@@ -40,36 +40,46 @@ export const clickButton = async ({ page, buttonText, startingLocator, exact }: 
   await baseLocator.getByRole('button', { name: buttonText, disabled: false, exact }).click();
 };
 
+type OpenedSelect = { element: Locator; kind: 'combobox' | 'legacy' };
+
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /**
  * at a minimum must specify selectType OR placeholderText
  * if both are specified selectType takes precedence
+ *
+ * Supports both the Grafana `Combobox` (an `input[role="combobox"]`, which keeps its placeholder attribute even
+ * when a value is selected) and the legacy react-select based `Select`/`GSelect`.
  */
 const openSelect = async ({
   page,
   placeholderText,
   selectType,
   startingLocator,
-}: SelectDropdownValueArgs): Promise<Locator> => {
-  /**
-   * we currently mix three different dropdown components in the UI..
-   * so we need to support all of them :(
-   */
-  const dropdownSelectors: Record<SelectorType, string> = {
+}: SelectDropdownValueArgs): Promise<OpenedSelect> => {
+  const root = startingLocator || page;
+
+  const comboboxSelector = placeholderText
+    ? `input[role="combobox"][placeholder*="${placeholderText}" i]`
+    : 'input[role="combobox"]';
+
+  const legacySelectors: Record<SelectorType, string> = {
     gSelect: 'div[class*="GSelect"]',
     grafanaSelect: `div[class*="grafana-select-value-container"] ${
       placeholderText ? `>> text=${placeholderText} ` : ''
     }>> ..`,
   };
+  const legacySelector = legacySelectors[selectType] || `text=${placeholderText}`;
 
-  const dropdownSelector = dropdownSelectors[selectType];
-  const placeholderSelector = `text=${placeholderText}`;
-  const selector = dropdownSelector || placeholderSelector;
+  const combobox = root.locator(comboboxSelector).first();
+  const legacy = root.locator(legacySelector).first();
+  await combobox.or(legacy).first().waitFor({ state: 'visible' });
 
-  const selectElement: Locator = (startingLocator || page).locator(selector);
-  await selectElement.waitFor({ state: 'visible' });
-  await selectElement.click();
+  const kind = (await combobox.isVisible()) ? 'combobox' : 'legacy';
+  const element = kind === 'combobox' ? combobox : legacy;
+  await element.click();
 
-  return selectElement;
+  return { element, kind };
 };
 
 /**
@@ -78,22 +88,45 @@ const openSelect = async ({
 const textMatchSelector = (optionExactMatch: boolean, value: string): string =>
   optionExactMatch ? `text="${value}"` : `text=${value}`;
 
-const chooseDropdownValue = async ({ page, value, optionExactMatch = true }: SelectDropdownValueArgs): Promise<void> =>
-  page.locator(`div[id^="react-select-"][id$="-listbox"] >> ${textMatchSelector(optionExactMatch, value)}`).click();
+const chooseDropdownValue = async (
+  { page, value, optionExactMatch = true }: SelectDropdownValueArgs,
+  kind: OpenedSelect['kind']
+): Promise<void> => {
+  if (kind === 'combobox') {
+    // options are rendered in a portal; an option's text is its label followed by its optional description
+    const options = page.getByRole('option');
+    const option = optionExactMatch
+      ? options.filter({ has: page.getByText(value, { exact: true }) })
+      : options.filter({ hasText: new RegExp(escapeRegExp(value)) });
+    return option.first().click();
+  }
+
+  return page.locator(`div[id^="react-select-"][id$="-listbox"] >> ${textMatchSelector(optionExactMatch, value)}`).click();
+};
 
 export const selectDropdownValue = async (args: SelectDropdownValueArgs): Promise<Locator> => {
   const { page, value, pressEnterInsteadOfSelectingOption } = args;
 
-  const selectElement = await openSelect(args);
-  await selectElement.pressSequentially(value);
+  const { element, kind } = await openSelect(args);
+  await element.pressSequentially(value);
 
   if (pressEnterInsteadOfSelectingOption) {
     await page.keyboard.press('Enter');
   } else {
-    await chooseDropdownValue(args);
+    await chooseDropdownValue(args, kind);
   }
 
-  return selectElement;
+  return element;
+};
+
+/**
+ * Click an option of an already opened dropdown, whether it is a Combobox (role="option")
+ * or a legacy react-select menu.
+ */
+export const clickDropdownOption = async (page: Page, text: string, exact = true): Promise<void> => {
+  const comboboxOption = page.getByRole('option').filter({ has: page.getByText(text, { exact }) });
+  const legacyOption = page.getByLabel('Select options menu').getByText(text, { exact });
+  await comboboxOption.or(legacyOption).first().click();
 };
 
 export const generateRandomValue = (): string => randomUUID();
@@ -107,23 +140,6 @@ export const generateRandomValidLabel = (length = 10) => {
   }
   return result;
 };
-
-/**
- * wait for the options to appear
- *
- * note that they are not rendered next to the button in the HTML output
- * they're rendered closer to the <body> tag
- */
-export const selectValuePickerValue = async (
-  page: Page,
-  valuePickerText: string,
-  optionExactMatch = true
-): Promise<void> =>
-  (
-    await page.waitForSelector(
-      `div[class*="grafana-select-menu"] >> ${textMatchSelector(optionExactMatch, valuePickerText)}`
-    )
-  ).click();
 
 export const openDropdown = async ({ page, text }: { page: Page; text: string | RegExp }) =>
   page.locator('div').filter({ hasText: text }).nth(1).click();

@@ -72,11 +72,7 @@ test.describe('Users screen actions', () => {
 
     await page.waitForTimeout(2000);
 
-    await page
-      .locator('div')
-      .filter({ hasText: /^Search or filter results\.\.\.$/ })
-      .nth(1)
-      .click();
+    await page.getByPlaceholder('Search or filter results...').click();
     await page.keyboard.insertText(userName);
     await page.keyboard.press('Enter');
     await page.waitForTimeout(2000);

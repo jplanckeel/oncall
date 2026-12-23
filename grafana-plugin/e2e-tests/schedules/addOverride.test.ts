@@ -13,7 +13,7 @@ test('Default dates in override creation modal are set to today', async ({ admin
   await createOnCallSchedule(page, onCallScheduleName, userName);
 
   await page.clock.setFixedTime(new Date().setHours(12, 0, 0, 0));
-  await page.getByTestId('timezone-select').locator('svg').click();
+  await page.getByTestId('timezone-select').getByRole('combobox').click();
   await (isGrafanaVersionGreaterThan('11.0.0') ? page.getByRole('option') : page.getByLabel('Select option'))
     .getByText(/^GMT$/)
     .click();
@@ -49,7 +49,7 @@ test('Fills in override time and reacts to timezone change', async ({ adminRoleP
 
   await page.getByRole('dialog').click(); // clear focus
 
-  await page.getByTestId('timezone-select').locator('svg').click();
+  await page.getByTestId('timezone-select').getByRole('combobox').click();
   await page.getByText('GMT', { exact: true }).click();
 
   // expect times to go back by -3

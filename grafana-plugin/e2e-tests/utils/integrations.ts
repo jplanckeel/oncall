@@ -108,11 +108,7 @@ export const searchIntegrationAndAssertItsPresence = async ({
   integrationName: string;
   visibleExpected?: boolean;
 }) => {
-  await page
-    .locator('div')
-    .filter({ hasText: /^Search or filter results\.\.\.$/ })
-    .nth(1)
-    .click();
+  await page.getByPlaceholder('Search or filter results...').click();
   const integrationsTable = page.getByTestId('integrations-table');
   await page.keyboard.insertText(integrationName);
   await page.keyboard.press('Enter');

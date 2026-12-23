@@ -1,5 +1,5 @@
 import { test } from '../fixtures';
-import { clickButton, generateRandomValue } from '../utils/forms';
+import { clickButton, clickDropdownOption, generateRandomValue } from '../utils/forms';
 import { createIntegration } from '../utils/integrations';
 import { goToOnCallPage } from '../utils/navigation';
 import { checkWebhookPresenceInTable } from '../utils/outgoingWebhooks';
@@ -23,14 +23,13 @@ test('create advanced webhook and check it is displayed on the list correctly', 
   await webhooksFormDivs.locator('[name=name]').fill(WEBHOOK_NAME);
 
   // Open team dropdown
-  await page.getByTestId('team-selector').locator('div').filter({ hasText: 'Choose (Optional)' }).nth(1).click();
+  await page.getByTestId('team-selector').getByRole('combobox').click();
   // Set No Team
-  await page.getByLabel('Select options menu').getByText('No team').click();
+  await clickDropdownOption(page, 'No team');
 
   // Select trigger type
-  await page.getByTestId('triggerType-selector').locator('div').nth(1).click();
-
-  await page.getByLabel('Select options menu').getByText('Resolved', { exact: true }).click();
+  await page.getByTestId('triggerType-selector').click();
+  await clickDropdownOption(page, 'Resolved');
 
   // Select integration
   await webhooksFormDivs.filter({ hasText: 'Integrations' }).getByText('Choose').click();

@@ -2,7 +2,7 @@ import express from 'express';
 
 import { expect, test } from '../fixtures';
 import { EscalationStep, createEscalationChain } from '../utils/escalationChain';
-import { clickButton, generateRandomValue } from '../utils/forms';
+import { clickButton, clickDropdownOption, generateRandomValue } from '../utils/forms';
 import { createIntegrationAndSendDemoAlert } from '../utils/integrations';
 import { goToOnCallPage } from '../utils/navigation';
 import { checkWebhookPresenceInTable } from '../utils/outgoingWebhooks';
@@ -20,9 +20,9 @@ const createWebhook = async ({ page, webhookName, webhookUrl }) => {
   await page.locator('[name=name]').fill(webhookName);
 
   // Open team dropdown
-  await page.getByTestId('team-selector').locator('div').filter({ hasText: 'Choose (Optional)' }).nth(1).click();
+  await page.getByTestId('team-selector').getByRole('combobox').click();
   // Set No Team
-  await page.getByLabel('Select options menu').getByText('No team').click();
+  await clickDropdownOption(page, 'No team');
 
   await clickButton({ page, buttonText: 'Create' });
 };

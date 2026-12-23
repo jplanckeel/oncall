@@ -1,6 +1,6 @@
 import { Locator, Page, expect } from '@playwright/test';
 
-import { selectDropdownValue, selectValuePickerValue } from './forms';
+import { clickDropdownOption, selectDropdownValue } from './forms';
 import { goToOnCallPage } from './navigation';
 
 const MAX_RETRIES = 5;
@@ -46,14 +46,15 @@ export const filterAlertGroupsTableByIntegrationAndGoToDetailPage = async (
   await goToOnCallPage(page, 'alert-groups');
 
   // filter by integration
-  const selectElement = await selectDropdownValue({
+  await selectDropdownValue({
     page,
     selectType: 'grafanaSelect',
     placeholderText: 'Filter results...',
     value: 'Integration',
   });
-  await selectElement.type(integrationName);
-  await selectValuePickerValue(page, integrationName, false);
+  // the newly added integration filter is focused: search for the integration and pick it
+  await page.keyboard.insertText(integrationName);
+  await clickDropdownOption(page, integrationName, false);
 
   try {
     /**

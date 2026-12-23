@@ -47,11 +47,11 @@ test.skip('dates in schedule are correct according to selected current timezone'
   await createOnCallSchedule(page, onCallScheduleName, userName);
 
   // Current timezone is selected by default to currently logged in user timezone
-  await expect(page.getByTestId('timezone-select')).toHaveText('GMT+3');
+  await expect(page.getByTestId('timezone-select').getByRole('combobox')).toHaveValue('GMT+3');
 
   // Change timezone to GMT
-  await page.getByTestId('timezone-select').locator('div').filter({ hasText: 'GMT+' }).nth(1).click();
-  await page.getByText('GMT', { exact: true }).click();
+  await page.getByTestId('timezone-select').getByRole('combobox').click();
+  await page.getByRole('option').getByText(/^GMT$/).click();
 
   // Selected timezone and local time is correctly displayed
   await expect(page.getByText(`Current timezone: GMT, local time: ${currentUtcTimeHour}`)).toBeVisible();

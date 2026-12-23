@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test';
 
-import { clickButton, fillInInput, selectDropdownValue } from './forms';
+import { clickButton, clickDropdownOption, fillInInput, selectDropdownValue } from './forms';
 import { goToOnCallPage } from './navigation';
 
 export enum EscalationStep {
@@ -55,12 +55,8 @@ export const createEscalationChain = async (
 
     // toggle important
     if (important) {
-      await selectDropdownValue({
-        page,
-        selectType: 'grafanaSelect',
-        placeholderText: 'Default',
-        value: 'Important',
-      });
+      await page.getByTestId('escalation-step-importance').last().click();
+      await clickDropdownOption(page, 'Important');
     }
 
     // select the escalation step value (e.g. user or schedule)
