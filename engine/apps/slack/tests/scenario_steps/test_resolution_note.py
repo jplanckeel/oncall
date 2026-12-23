@@ -192,9 +192,9 @@ def test_post_or_update_resolution_note_in_thread_update_truncate_message_text(
     make_slack_message(slack_channel, alert_group=alert_group)
 
     resolution_note = make_resolution_note(alert_group=alert_group, author=user, message_text="a" * 3000)
-    make_resolution_note_slack_message(
+    # a reverse one-to-one relation can't be passed to create() since Django 5.0: link the note afterwards
+    resolution_note.resolution_note_slack_message = make_resolution_note_slack_message(
         alert_group=alert_group,
-        resolution_note=resolution_note,
         user=user,
         posted_by_bot=True,
         added_by_user=user,
