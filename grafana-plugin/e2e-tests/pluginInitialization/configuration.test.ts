@@ -1,6 +1,5 @@
-import { PLUGIN_CONFIG } from 'helpers/consts';
-
 import { test, expect } from '../fixtures';
+import { PLUGIN_CONFIG } from '../utils/constants';
 import { goToGrafanaPage } from '../utils/navigation';
 
 test.describe('Plugin configuration', () => {

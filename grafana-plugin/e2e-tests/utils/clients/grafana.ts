@@ -1,7 +1,6 @@
-import { OrgRole } from '@grafana/data';
 import { expect, APIRequestContext, APIResponse } from '@playwright/test';
 
-import { BASE_URL, GRAFANA_ADMIN_PASSWORD, GRAFANA_ADMIN_USERNAME } from '../constants';
+import { BASE_URL, GRAFANA_ADMIN_PASSWORD, GRAFANA_ADMIN_USERNAME, OrgRole } from '../constants';
 
 type UsersLookupResponse = {
   id: number;

@@ -9,7 +9,7 @@ if [ -z "$pod" ]; then
 fi
 
 # Exec into the pod
-kubectl exec -it "$pod" -- /bin/bash <<'EOF'
+kubectl exec -it "$pod" -- /bin/sh <<'EOF'
 
 # Find and kill the process containing "gpx_grafana" (plugin backend process)
 process_id=$(ps aux | grep gpx_grafana | grep -v grep | awk '{print $1}')
