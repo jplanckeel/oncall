@@ -1,15 +1,15 @@
 import React, { useEffect, useReducer, useState } from 'react';
 
 import { css, cx } from '@emotion/css';
-import { SelectableValue } from '@grafana/data';
 import {
   Button,
+  Combobox,
+  ComboboxOption,
   Stack,
   Icon,
   Tooltip,
   ConfirmModal,
   LoadingPlaceholder,
-  Select,
   RadioButtonGroup,
   Alert,
   useStyles2,
@@ -34,7 +34,6 @@ import { ChatOpsConnectors } from 'containers/AlertRules/AlertRules';
 import { EscalationChainSteps } from 'containers/EscalationChainSteps/EscalationChainSteps';
 import { RouteHeading } from 'containers/IntegrationContainers/RouteHeading';
 import { RouteLabelsDisplay } from 'containers/RouteLabelsDisplay/RouteLabelsDisplay';
-import { TeamName } from 'containers/TeamName/TeamName';
 import { WithPermissionControlTooltip } from 'containers/WithPermissionControl/WithPermissionControlTooltip';
 import { AlertTemplatesDTO } from 'models/alert_templates/alert_templates';
 import { ChannelFilter, FilteringTermType } from 'models/channel_filter/channel_filter.types';
@@ -290,35 +289,20 @@ export const ExpandedIntegrationRouteDisplay: React.FC<ExpandedIntegrationRouteD
                 <div data-testid="escalation-chain-select">
                   <Stack gap={StackSize.xs}>
                     <WithPermissionControlTooltip userAction={UserActions.IntegrationsWrite}>
-                      <Select
+                      <Combobox<EscalationChain['id']>
                         isClearable
-                        isSearchable
-                        width={'auto'}
-                        menuShouldPortal
-                        className={cx('select', 'control')}
+                        width="auto"
+                        minWidth={25}
                         placeholder="Select escalation chain"
-                        isLoading={isRefreshingEscalationChains}
+                        loading={isRefreshingEscalationChains}
                         onChange={onEscalationChainChange}
-                        options={Object.keys(escalationChainStore.items).map(
-                          (eschalationChainId: EscalationChain['id']) => ({
-                            id: escalationChainStore.items[eschalationChainId].id,
-                            value: escalationChainStore.items[eschalationChainId].name,
-                            label: escalationChainStore.items[eschalationChainId].name,
-                          })
-                        )}
-                        value={escChainDisplayName}
-                        getOptionLabel={(item: SelectableValue) => {
-                          return (
-                            <>
-                              <Text>{item.label} </Text>
-                              <TeamName
-                                team={grafanaTeamStore.items[escalationChainStore.items[item.id].team]}
-                                size="small"
-                              />
-                            </>
-                          );
-                        }}
-                      ></Select>
+                        options={Object.values(escalationChainStore.items).map((escalationChain) => ({
+                          value: escalationChain.id,
+                          label: escalationChain.name,
+                          description: grafanaTeamStore.items[escalationChain.team]?.name,
+                        }))}
+                        value={escChainDisplayName ? channelFilter.escalation_chain : null}
+                      />
                     </WithPermissionControlTooltip>
 
                     <Tooltip placement={'top'} content={'Reload list'}>
@@ -470,8 +454,8 @@ export const ExpandedIntegrationRouteDisplay: React.FC<ExpandedIntegrationRouteD
       onRouteDelete(routeIdForDeletion);
     }
 
-    async function onEscalationChainChange(value: { id: string }) {
-      const newEscalationChainId = value ? value.id : null;
+    async function onEscalationChainChange(option: ComboboxOption<EscalationChain['id']> | null) {
+      const newEscalationChainId = option ? option.value : null;
       await alertReceiveChannelStore.saveChannelFilter(channelFilterId, {
         escalation_chain: newEscalationChainId,
       });

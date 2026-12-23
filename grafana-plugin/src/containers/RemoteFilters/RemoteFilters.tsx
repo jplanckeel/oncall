@@ -3,9 +3,10 @@ import React, { Component } from 'react';
 import { css } from '@emotion/css';
 import { GrafanaTheme2, KeyValue, SelectableValue, TimeRange } from '@grafana/data';
 import {
+  Combobox,
+  ComboboxOption,
   InlineSwitch,
-  MultiSelect,
-  Select,
+  MultiCombobox,
   LoadingPlaceholder,
   Input,
   Icon,
@@ -17,17 +18,16 @@ import { capitalCase } from 'change-case';
 import { LocationHelper } from 'helpers/LocationHelper';
 import { PAGE } from 'helpers/consts';
 import { convertTimerangeToFilterValue, getValueForDateRangeFilterType } from 'helpers/datetime';
+import { emojifyText } from 'helpers/emoji';
 import { debounce, isUndefined, omitBy, pickBy } from 'lodash-es';
 import { observer } from 'mobx-react';
 import moment from 'moment-timezone';
 import ReactDOM from 'react-dom';
-import Emoji from 'react-emoji-render';
 
 import { RenderConditionally } from 'components/RenderConditionally/RenderConditionally';
 import { Text } from 'components/Text/Text';
 import { LabelsFilter } from 'containers/Labels/LabelsFilter';
 import { RemoteSelect } from 'containers/RemoteSelect/RemoteSelect';
-import { TeamName } from 'containers/TeamName/TeamName';
 import { FilterExtraInformation, FilterExtraInformationValues } from 'models/filters/filters.types';
 import { GrafanaTeamStore } from 'models/grafana_team/grafana_team';
 import { SelectOption, WithStoreProps } from 'state/types';
@@ -84,6 +84,17 @@ class _RemoteFilters extends Component<RemoteFiltersProps, RemoteFiltersState> {
   };
 
   searchRef = React.createRef<HTMLInputElement>();
+
+  // MultiCombobox does not implement autoFocus: focus a filter input when it is added by the user
+  // (stable callback ref, only called on mount / unmount)
+  focusInputOnMount = (element: HTMLDivElement | null) => {
+    if (element && this.state.hadInteraction) {
+      element.querySelector('input')?.focus();
+    }
+  };
+
+  // bumped on every selection so that the "add filter" Combobox is remounted empty
+  addFilterSelectKey = 0;
 
   componentDidUpdate(prevProps: Readonly<RemoteFiltersProps>): void {
     const { store, query } = this.props;
@@ -155,11 +166,12 @@ class _RemoteFilters extends Component<RemoteFiltersProps, RemoteFiltersState> {
         (item: FilterOption) =>
           item.type !== 'search' && !filters.some((filter: FilterOption) => filter.name === item.name)
       )
-      .map((item: FilterOption) => ({
-        label: item.display_name || capitalCase(item.name),
-        value: item.name,
-        data: item,
-      }));
+      .map(
+        (item: FilterOption): ComboboxOption<string> => ({
+          label: capitalCase(item.display_name || capitalCase(item.name)),
+          value: item.name,
+        })
+      );
 
     const allowFreeSearch = filterOptions.some((filter: FilterOption) => filter.name === 'search');
     const styles = getStyles(theme);
@@ -169,17 +181,14 @@ class _RemoteFilters extends Component<RemoteFiltersProps, RemoteFiltersState> {
         {filters.map(this.renderFilterBlock)}
 
         <div className={styles.filterOptions}>
-          <Select
-            menuShouldPortal
-            key={filters.length}
+          <Combobox<string>
+            key={`${filters.length}-${this.addFilterSelectKey}`}
             placeholder={allowFreeSearch ? 'Search or filter results...' : 'Filter results...'}
-            value={undefined}
-            onChange={this.handleAddFilter}
-            getOptionLabel={(item: SelectableValue) => capitalCase(item.label)}
+            value={null}
+            onChange={this.handleAddFilterOrSearch}
             options={options}
-            allowCustomValue={allowFreeSearch}
-            onCreateOption={this.handleSearch}
-            formatCreateLabel={(str) => `Search ${str}`}
+            createCustomValue={allowFreeSearch}
+            customValueDescription="Search"
           />
         </div>
       </div>
@@ -284,30 +293,50 @@ class _RemoteFilters extends Component<RemoteFiltersProps, RemoteFiltersState> {
     };
   };
 
-  handleAddFilter = (option: SelectableValue) => {
+  handleAddFilterOrSearch = (option: ComboboxOption<string>) => {
+    const { filters, filterOptions } = this.state;
+
+    this.addFilterSelectKey += 1;
+
+    // options are the not-yet-added non-search filters, anything else is a custom value typed by the user
+    const filterOption = filterOptions.find(
+      (item: FilterOption) =>
+        item.name === option.value &&
+        item.type !== 'search' &&
+        !filters.some((filter: FilterOption) => filter.name === item.name)
+    );
+
+    if (filterOption) {
+      this.handleAddFilter(filterOption);
+    } else {
+      this.handleSearch(option.value);
+    }
+  };
+
+  handleAddFilter = (filterOption: FilterOption) => {
     const { filters } = this.state;
 
     this.setState({
-      filters: [...filters, option.data],
+      filters: [...filters, filterOption],
       hadInteraction: true,
     });
 
-    if (option.data.default) {
-      let defaultValue = option.data.default;
-      if (option.data.type === 'options') {
-        defaultValue = [option.data.default.value];
+    if (filterOption.default) {
+      let defaultValue: unknown = filterOption.default;
+      if (filterOption.type === 'options') {
+        defaultValue = [filterOption.default.value];
       }
-      if (option.data.type === 'boolean') {
+      if (filterOption.type === 'boolean') {
         defaultValue = defaultValue === 'false' ? false : Boolean(defaultValue);
       }
 
-      this.onFiltersValueChange(option.value, defaultValue);
+      this.onFiltersValueChange(filterOption.name, defaultValue);
     }
   };
 
   renderFilterOption = (filter: FilterOption) => {
     const { values, hadInteraction } = this.state;
-    const { grafanaTeamStore, theme } = this.props;
+    const { theme } = this.props;
     const styles = getStyles(theme);
 
     const autoFocus = Boolean(hadInteraction);
@@ -315,17 +344,16 @@ class _RemoteFilters extends Component<RemoteFiltersProps, RemoteFiltersState> {
       case 'options':
         if (filter.options) {
           return (
-            <MultiSelect
-              autoFocus={autoFocus}
-              openMenuOnFocus
-              className={styles.filterSelect}
-              options={filter.options.map((option: SelectOption) => ({
-                label: option.display_name,
-                value: option.value,
-              }))}
-              value={values[filter.name]}
-              onChange={this.getOptionsFilterChangeHandler(filter.name)}
-            />
+            <div className={styles.filterSelect} ref={this.focusInputOnMount}>
+              <MultiCombobox<string | number>
+                options={filter.options.map((option: SelectOption) => ({
+                  label: option.display_name,
+                  value: option.value,
+                }))}
+                value={values[filter.name]}
+                onChange={this.getOptionsFilterChangeHandler(filter.name)}
+              />
+            </div>
           );
         }
 
@@ -339,7 +367,7 @@ class _RemoteFilters extends Component<RemoteFiltersProps, RemoteFiltersState> {
             href={filter.href.replace('/api/internal/v1', '')}
             value={values[filter.name]}
             onChange={this.getRemoteOptionsChangeHandler(filter.name)}
-            getOptionLabel={(item: SelectableValue) => <Emoji text={item.label || ''} />}
+            getFieldToShow={(item: SelectOption) => emojifyText(item.display_name)}
             predefinedOptions={filter.default ? [filter.default] : undefined}
           />
         );
@@ -376,7 +404,6 @@ class _RemoteFilters extends Component<RemoteFiltersProps, RemoteFiltersState> {
             href={filter.href.replace('/api/internal/v1', '')}
             value={values[filter.name]}
             onChange={this.getRemoteOptionsChangeHandler(filter.name)}
-            getOptionLabel={(item: SelectableValue) => <TeamName team={grafanaTeamStore.items[item.value]} />}
           />
         );
 
@@ -410,7 +437,7 @@ class _RemoteFilters extends Component<RemoteFiltersProps, RemoteFiltersState> {
   };
 
   getOptionsFilterChangeHandler = (name: FilterOption['name']) => {
-    return (options: SelectableValue[]) => {
+    return (options: Array<ComboboxOption<string | number>>) => {
       this.onFiltersValueChange(
         name,
         options.map((option) => option.value)
@@ -428,7 +455,7 @@ class _RemoteFilters extends Component<RemoteFiltersProps, RemoteFiltersState> {
   };
 
   getRemoteOptionsChangeHandler = (name: FilterOption['name']) => {
-    return (value: SelectableValue[], _items: any[]) => {
+    return (value: Array<string | number>, _items: unknown[]) => {
       this.onFiltersValueChange(name, value);
     };
   };

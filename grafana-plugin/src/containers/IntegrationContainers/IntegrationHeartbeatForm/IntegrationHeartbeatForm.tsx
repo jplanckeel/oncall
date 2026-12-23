@@ -1,8 +1,7 @@
 import React, { ReactElement, useEffect, useState } from 'react';
 
-import { css, cx } from '@emotion/css';
-import { SelectableValue } from '@grafana/data';
-import { Button, Drawer, Field, Icon, Select, Stack } from '@grafana/ui';
+import { css } from '@emotion/css';
+import { Button, Combobox, Drawer, Field, Icon, Stack } from '@grafana/ui';
 import { UserActions } from 'helpers/authorization/authorization';
 import { StackSize } from 'helpers/consts';
 import { openNotification } from 'helpers/helpers';
@@ -42,7 +41,7 @@ const _IntegrationHeartbeatForm = observer(({ alertReceveChannelId, onClose }: I
   const timeoutOptions = heartbeatStore.timeoutOptions;
 
   return (
-    <Drawer width={'640px'} scrollableContent title={'Heartbeat'} onClose={onClose} closeOnMaskClick={false}>
+    <Drawer size="md" scrollableContent title={'Heartbeat'} onClose={onClose} closeOnMaskClick={false}>
       <div data-testid="heartbeat-settings-form">
         <Stack direction="column" gap={StackSize.lg}>
           <Text type="secondary">
@@ -59,16 +58,17 @@ const _IntegrationHeartbeatForm = observer(({ alertReceveChannelId, onClose }: I
             >
               <Field label={'Setup heartbeat interval'}>
                 <WithPermissionControlTooltip userAction={UserActions.IntegrationsWrite}>
-                  <Select
-                    className={cx('select', 'timeout')}
-                    onChange={(value: SelectableValue) => setInterval(value.value)}
+                  <Combobox<number>
+                    onChange={(option) => setInterval(option.value)}
                     placeholder="Heartbeat Timeout"
                     value={interval}
-                    isLoading={!timeoutOptions}
-                    options={timeoutOptions?.map((timeoutOption: SelectOption) => ({
-                      value: timeoutOption.value,
-                      label: timeoutOption.display_name,
-                    }))}
+                    loading={!timeoutOptions}
+                    options={
+                      timeoutOptions?.map((timeoutOption: SelectOption) => ({
+                        value: Number(timeoutOption.value),
+                        label: timeoutOption.display_name,
+                      })) ?? []
+                    }
                   />
                 </WithPermissionControlTooltip>
               </Field>

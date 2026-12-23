@@ -1,8 +1,8 @@
-import React, { FC, useCallback, useEffect, useState } from 'react';
+import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { css } from '@emotion/css';
 import { SelectableValue } from '@grafana/data';
-import { Button, Icon, Select, Stack } from '@grafana/ui';
+import { Button, Combobox, ComboboxOption, Icon, Stack } from '@grafana/ui';
 import { StackSize } from 'helpers/consts';
 
 import { Text } from 'components/Text/Text';
@@ -26,7 +26,15 @@ export const CursorPagination: FC<CursorPaginationProps> = (props) => {
     setDisabled(false);
   }, [prev, next]);
 
-  const onChangeItemsPerPageCallback = useCallback((option: SelectableValue) => {
+  const options = useMemo(
+    () =>
+      itemsPerPageOptions
+        .filter(({ value }) => value !== undefined)
+        .map(({ label, value }): ComboboxOption<number> => ({ label, value })),
+    [itemsPerPageOptions]
+  );
+
+  const onChangeItemsPerPageCallback = useCallback((option: ComboboxOption<number>) => {
     setDisabled(true);
     onChangeItemsPerPage(option.value);
   }, []);
@@ -42,15 +50,8 @@ export const CursorPagination: FC<CursorPaginationProps> = (props) => {
         >
           Items per list
         </Text>
-        <Select
-          className={css`
-            max-width: 75px;
-          `}
-          isSearchable={false}
-          options={itemsPerPageOptions}
-          value={itemsPerPage}
-          onChange={onChangeItemsPerPageCallback}
-        />
+        {/* width is a multiple of theme.spacing: 10 => 80px */}
+        <Combobox<number> width={10} options={options} value={itemsPerPage} onChange={onChangeItemsPerPageCallback} />
       </Stack>
       <Stack gap={StackSize.xs} alignItems="center">
         <Button

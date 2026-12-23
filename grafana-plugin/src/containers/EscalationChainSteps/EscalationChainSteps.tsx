@@ -1,8 +1,8 @@
-import React, { ReactElement, useCallback, useEffect } from 'react';
+import React, { ReactElement, useCallback, useEffect, useState } from 'react';
 
 import { css } from '@emotion/css';
 import { GrafanaTheme2 } from '@grafana/data';
-import { LoadingPlaceholder, Select, useStyles2, useTheme2 } from '@grafana/ui';
+import { Combobox, ComboboxOption, LoadingPlaceholder, useStyles2, useTheme2 } from '@grafana/ui';
 import { UserActions } from 'helpers/authorization/authorization';
 import { observer } from 'mobx-react';
 import { getLabelBackgroundTextColorObject } from 'styles/utils.styles';
@@ -55,8 +55,14 @@ export const EscalationChainSteps = observer((props: EscalationChainStepsProps) 
     [id]
   );
 
+  // Combobox keeps the label of the last picked option in its input even though value stays null:
+  // remount it after each pick so it goes back to its placeholder
+  const [addStepComboboxKey, setAddStepComboboxKey] = useState(0);
+
   const handleCreateEscalationStep = useCallback(
-    async (option: EscalationPolicyOption) => {
+    async (option: ComboboxOption<number>) => {
+      setAddStepComboboxKey((key) => key + 1);
+
       await escalationPolicyStore.createEscalationPolicy(id, {
         step: option.value,
       });
@@ -116,9 +122,8 @@ export const EscalationChainSteps = observer((props: EscalationChainStepsProps) 
           textColor={isDisabled ? successTextColor : undefined}
         >
           <WithPermissionControlTooltip userAction={UserActions.EscalationChainsWrite}>
-            <Select
-              isSearchable
-              menuShouldPortal
+            <Combobox<number>
+              key={addStepComboboxKey}
               placeholder="Add escalation step..."
               onChange={handleCreateEscalationStep}
               options={escalationPolicyStore.webEscalationChoices.map((choice: EscalationPolicyOption) => ({

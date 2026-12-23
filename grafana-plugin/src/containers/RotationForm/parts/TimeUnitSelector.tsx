@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 
-import { Select } from '@grafana/ui';
+import { Combobox, ComboboxOption } from '@grafana/ui';
 
 import { repeatEveryPeriodToUnitName } from 'containers/RotationForm/RotationForm.helpers';
 import { RepeatEveryPeriod } from 'containers/RotationForm/RotationForm.types';
@@ -9,17 +9,17 @@ interface TimeUnitSelectorProps {
   value: number;
   unit: RepeatEveryPeriod;
   maxValue: number;
-  onChange: (value) => void;
+  onChange: (value: number) => void;
   className?: string;
   disabled?: boolean;
 }
 
 export const TimeUnitSelector = ({ value, unit, onChange, maxValue, className, disabled }: TimeUnitSelectorProps) => {
-  const handleChange = ({ value }) => {
+  const handleChange = ({ value }: ComboboxOption<number>) => {
     onChange(value);
   };
 
-  const options = useMemo(
+  const options = useMemo<Array<ComboboxOption<number>>>(
     () =>
       Array.from(Array(maxValue + 1).keys()).map((i) => ({
         label: `${String(i)} ${
@@ -32,7 +32,7 @@ export const TimeUnitSelector = ({ value, unit, onChange, maxValue, className, d
 
   return (
     <div className={className}>
-      <Select disabled={disabled} value={value} options={options} onChange={handleChange} />
+      <Combobox<number> disabled={disabled} value={value} options={options} onChange={handleChange} />
     </div>
   );
 };

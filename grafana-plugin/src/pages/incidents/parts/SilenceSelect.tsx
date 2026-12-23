@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 
-import { Select } from '@grafana/ui';
+import { Combobox, ComboboxOption } from '@grafana/ui';
 import { UserActions } from 'helpers/authorization/authorization';
 import { observer } from 'mobx-react';
 
@@ -14,28 +14,32 @@ interface SilenceSelectProps {
   onSelect: (value: number) => void;
 }
 
+const OPTIONS: Array<ComboboxOption<number>> = SILENCE_DURATION_LIST.map(({ value, label }) => ({
+  value: Number(value),
+  label: String(label),
+}));
+
 export const SilenceSelect = observer((props: SilenceSelectProps) => {
   const { placeholder = 'Silence for', disabled = false, onSelect } = props;
+  // the select is an action trigger and never keeps a value: remount it after each pick so it shows the placeholder
+  const [comboboxKey, setComboboxKey] = useState(0);
 
   return (
     <>
       {' '}
       <WithPermissionControlTooltip key="silence" userAction={UserActions.AlertGroupsWrite}>
-        <Select
+        <Combobox<number>
+          key={comboboxKey}
           disabled={disabled}
-          menuShouldPortal
           placeholder={placeholder}
-          value={undefined}
+          value={null}
           onChange={({ value }) => {
-            onSelect(Number(value));
+            setComboboxKey((key) => key + 1);
+            onSelect(value);
           }}
-          options={getOptions()}
+          options={OPTIONS}
         />
       </WithPermissionControlTooltip>
     </>
   );
-
-  function getOptions() {
-    return [...SILENCE_DURATION_LIST];
-  }
 });

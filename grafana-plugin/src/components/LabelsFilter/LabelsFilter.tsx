@@ -1,6 +1,6 @@
-import React, { FC, useCallback, useMemo, useState } from 'react';
+import React, { FC, useCallback, useEffect, useMemo, useRef } from 'react';
 
-import { AsyncMultiSelect } from '@grafana/ui';
+import { ComboboxOption, MultiCombobox } from '@grafana/ui';
 
 interface Value {
   key: { [labelField: string]: any };
@@ -16,44 +16,64 @@ interface LabelsFilterProps {
 }
 
 export const LabelsFilterComponent: FC<LabelsFilterProps> = (props) => {
-  const { autoFocus, value: propsValue, labelField: FieldName = 'name', onLoadOptions, onChange } = props;
+  const { autoFocus, value: propsValue, labelField: FieldName = 'name', onChange } = props;
 
-  const [search, setSearch] = useState('');
+  const wrapperRef = useRef<HTMLDivElement>(null);
 
-  const handleChange = useCallback((value) => {
-    onChange(value.map((v) => v.data));
+  // MultiCombobox does not implement autoFocus
+  useEffect(() => {
+    if (autoFocus) {
+      wrapperRef.current?.querySelector('input')?.focus();
+    }
   }, []);
 
-  const handleLoadOptions = async (search) => {
-    const options = await onLoadOptions(search);
-    return options.map((v) => ({
-      label: `${v.key[FieldName]} : ${v.value[FieldName]}`,
-      value: `${v.key[FieldName]} : ${v.value[FieldName]}`,
-      data: v,
-    }));
-  };
+  const getOptionKey = (v: Value) => `${v.key[FieldName]} : ${v.value[FieldName]}`;
+
+  // Combobox options only carry a string value: keep the key/value pair of every option seen so far
+  const labelsByOptionKey = useRef(new Map<string, Value>());
+
+  const latestPropsRef = useRef(props);
+  latestPropsRef.current = props;
+
+  // stable identity, Combobox debounces the calls through it
+  const handleLoadOptions = useCallback(
+    async (search: string): Promise<Array<ComboboxOption<string>>> => {
+      const options: Value[] = await latestPropsRef.current.onLoadOptions(search);
+
+      return options.map((v) => {
+        const key = getOptionKey(v);
+        labelsByOptionKey.current.set(key, v);
+        return { label: key, value: key };
+      });
+    },
+    [FieldName]
+  );
+
+  const handleChange = useCallback(
+    (options: Array<ComboboxOption<string>>) => {
+      onChange(options.map(({ value }) => labelsByOptionKey.current.get(value)).filter(Boolean));
+    },
+    [onChange]
+  );
 
   const value = useMemo(
     () =>
-      propsValue.map((v) => ({
-        label: `${v.key[FieldName]} : ${v.value[FieldName]}`,
-        value: `${v.key[FieldName]} : ${v.value[FieldName]}`,
-        data: v,
-      })),
+      propsValue.map((v) => {
+        const key = getOptionKey(v);
+        labelsByOptionKey.current.set(key, v);
+        return { label: key, value: key };
+      }),
     [propsValue]
   );
 
   return (
-    <AsyncMultiSelect
-      autoFocus={autoFocus}
-      openMenuOnFocus
-      loadOptions={handleLoadOptions}
-      value={value}
-      onChange={handleChange}
-      placeholder="Select labels"
-      inputValue={search}
-      onInputChange={setSearch}
-      noOptionsMessage={search ? 'Nothing found' : 'Type to see suggestions'}
-    />
+    <div ref={wrapperRef}>
+      <MultiCombobox<string>
+        options={handleLoadOptions}
+        value={value}
+        onChange={handleChange}
+        placeholder="Select labels"
+      />
+    </div>
   );
 };

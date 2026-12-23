@@ -1,6 +1,6 @@
 import React, { FC, useState } from 'react';
 
-import { Button, Field, Label, Select, Switch, useStyles2, Stack } from '@grafana/ui';
+import { Button, Combobox, Field, Label, Switch, useStyles2, Stack } from '@grafana/ui';
 import cn from 'classnames';
 import { StackSize } from 'helpers/consts';
 import { Controller, useFormContext } from 'react-hook-form';
@@ -59,10 +59,12 @@ export const OutgoingWebhookFormFields: FC<OutgoingWebhookFormFieldsProps> = ({ 
             }
             className={styles.selectField}
           >
-            <Select
-              {...field}
+            <Combobox<string>
+              value={field.value}
+              onBlur={field.onBlur}
+              disabled={field.disabled}
+              invalid={Boolean(formState.errors.trigger_type)}
               onChange={({ value }) => field.onChange(value)}
-              menuShouldPortal
               options={WEBHOOK_TRIGGGER_TYPE_OPTIONS}
               placeholder="Select event"
             />
@@ -87,10 +89,12 @@ export const OutgoingWebhookFormFields: FC<OutgoingWebhookFormFieldsProps> = ({ 
             }
             className={styles.selectField}
           >
-            <Select
-              {...field}
+            <Combobox<string>
+              value={field.value}
+              onBlur={field.onBlur}
+              disabled={field.disabled}
+              invalid={Boolean(formState.errors.http_method)}
               onChange={({ value }) => field.onChange(value)}
-              menuShouldPortal
               options={HTTP_METHOD_OPTIONS}
               placeholder="Select HTTP method"
             />

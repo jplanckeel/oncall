@@ -1,15 +1,15 @@
 import React, { useEffect, useReducer, useRef, useState } from 'react';
 
-import { SelectableValue } from '@grafana/data';
 import {
   Button,
+  Combobox,
+  ComboboxOption,
   Field,
   Icon,
   Input,
   Label,
   LoadingPlaceholder,
   RadioButtonGroup,
-  Select,
   Switch,
   TextArea,
   Tooltip,
@@ -590,8 +590,9 @@ const GrafanaContactPoint = observer(
               rules={{ required: 'Alert Manager is required' }}
               render={({ field }) => (
                 <Field key={'AlertManager'} invalid={!!errors.alert_manager} error={errors.alert_manager?.message}>
-                  <Select
-                    {...field}
+                  <Combobox<string>
+                    onBlur={field.onBlur}
+                    invalid={!!errors.alert_manager}
                     options={dataSources}
                     onChange={onAlertManagerChange}
                     value={selectedAlertManagerOption}
@@ -608,9 +609,10 @@ const GrafanaContactPoint = observer(
               render={({ field }) => (
                 <Field key={'contact_point'} invalid={!!errors.contact_point} error={errors.contact_point?.message}>
                   {isExistingContactPoint ? (
-                    <Select
-                      {...field}
-                      options={contactPoints}
+                    <Combobox<string>
+                      onBlur={field.onBlur}
+                      invalid={!!errors.contact_point}
+                      options={contactPoints ?? []}
                       onChange={onContactPointChange}
                       value={selectedContactPointOption}
                       placeholder="Select Contact Point"
@@ -652,7 +654,7 @@ const GrafanaContactPoint = observer(
       return true;
     }
 
-    function onAlertManagerChange(option: SelectableValue<string>) {
+    function onAlertManagerChange(option: ComboboxOption<string>) {
       // filter contact points for current alert manager
       const contactPointsForCurrentOption = allContactPoints
         .find((opt) => opt.uid === option.value)
@@ -672,7 +674,7 @@ const GrafanaContactPoint = observer(
       setValue('alert_manager', option.value, { shouldValidate: true });
     }
 
-    function onContactPointChange(option: SelectableValue<string>) {
+    function onContactPointChange(option: ComboboxOption<string>) {
       setState({ selectedContactPointOption: option.value });
       setValue('contact_point', option.value, { shouldValidate: true });
     }

@@ -1,7 +1,6 @@
 import React, { useEffect, useReducer } from 'react';
 
-import { SelectableValue } from '@grafana/data';
-import { Select, SelectBaseProps, Stack } from '@grafana/ui';
+import { Combobox, ComboboxOption, Stack } from '@grafana/ui';
 import { OnCallAGStatus, StackSize } from 'helpers/consts';
 import { observer } from 'mobx-react';
 import { Controller, useFormContext } from 'react-hook-form';
@@ -19,6 +18,8 @@ export interface ServiceNowStatusMapping {
   [OnCallAGStatus.Silenced]?: string;
   [OnCallAGStatus.Acknowledged]?: string;
 }
+
+type ServiceNowStatusId = string | number;
 
 export interface ServiceNowFormFields {
   additional_settings: ApiSchemas['AlertReceiveChannel']['additional_settings'];
@@ -40,10 +41,28 @@ export const ServiceNowStatusSection: React.FC = observer(() => {
     })();
   }, []);
 
-  const selectCommonProps: Partial<SelectBaseProps<any>> = {
-    backspaceRemovesValue: true,
-    isClearable: true,
-    placeholder: 'Not Selected',
+  // ServiceNow status ids are passed through untouched: stored as [label, id] in state_mapping
+  const renderStatusCombobox = (action: OnCallAGStatus, field: { value?: unknown[] | null; onBlur: () => void }) => {
+    const options: Array<ComboboxOption<ServiceNowStatusId>> = ServiceNowHelper.getAvailableStatusOptions({
+      getValues,
+      currentAction: action,
+      alertReceiveChannelStore,
+    }).map(({ label, value }) => ({ label, value }));
+    const currentValue = field.value?.[1];
+
+    return (
+      <Combobox<ServiceNowStatusId>
+        isClearable
+        placeholder="Not Selected"
+        onBlur={field.onBlur}
+        value={typeof currentValue === 'string' || typeof currentValue === 'number' ? currentValue : null}
+        options={options}
+        onChange={(option) => {
+          setValue(`additional_settings.state_mapping.${action}`, option ? [option.label, option.value] : null);
+          forceUpdate();
+        }}
+      />
+    );
   };
 
   return (
@@ -73,28 +92,7 @@ export const ServiceNowStatusSection: React.FC = observer(() => {
               <Controller
                 name={'additional_settings.state_mapping.firing'}
                 control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    value={field.value?.[1]}
-                    key="state_mapping.firing"
-                    menuShouldPortal
-                    className="select control"
-                    options={ServiceNowHelper.getAvailableStatusOptions({
-                      getValues,
-                      currentAction: OnCallAGStatus.Firing,
-                      alertReceiveChannelStore,
-                    })}
-                    onChange={(option: SelectableValue) => {
-                      setValue(
-                        'additional_settings.state_mapping.firing',
-                        option ? [option.label, option.value] : null
-                      );
-                      forceUpdate();
-                    }}
-                    {...selectCommonProps}
-                  />
-                )}
+                render={({ field }) => renderStatusCombobox(OnCallAGStatus.Firing, field)}
               />
             </td>
           </tr>
@@ -106,29 +104,7 @@ export const ServiceNowStatusSection: React.FC = observer(() => {
               <Controller
                 name={'additional_settings.state_mapping.acknowledged'}
                 control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    value={field.value?.[1]}
-                    defaultValue={field.value?.[1]}
-                    menuShouldPortal
-                    className="select control"
-                    disabled={false}
-                    options={ServiceNowHelper.getAvailableStatusOptions({
-                      getValues,
-                      currentAction: OnCallAGStatus.Acknowledged,
-                      alertReceiveChannelStore,
-                    })}
-                    onChange={(option: SelectableValue) => {
-                      setValue(
-                        'additional_settings.state_mapping.acknowledged',
-                        option ? [option.label, option.value] : null
-                      );
-                      forceUpdate();
-                    }}
-                    {...selectCommonProps}
-                  />
-                )}
+                render={({ field }) => renderStatusCombobox(OnCallAGStatus.Acknowledged, field)}
               />
             </td>
           </tr>
@@ -139,29 +115,7 @@ export const ServiceNowStatusSection: React.FC = observer(() => {
               <Controller
                 name={'additional_settings.state_mapping.resolved'}
                 control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    value={field.value?.[1]}
-                    defaultValue={field.value?.[1]}
-                    menuShouldPortal
-                    className="select control"
-                    disabled={false}
-                    options={ServiceNowHelper.getAvailableStatusOptions({
-                      getValues,
-                      currentAction: OnCallAGStatus.Resolved,
-                      alertReceiveChannelStore,
-                    })}
-                    onChange={(option: SelectableValue) => {
-                      setValue(
-                        'additional_settings.state_mapping.resolved',
-                        option ? [option.label, option.value] : null
-                      );
-                      forceUpdate();
-                    }}
-                    {...selectCommonProps}
-                  />
-                )}
+                render={({ field }) => renderStatusCombobox(OnCallAGStatus.Resolved, field)}
               />
             </td>
           </tr>
@@ -172,28 +126,7 @@ export const ServiceNowStatusSection: React.FC = observer(() => {
               <Controller
                 name={'additional_settings.state_mapping.silenced'}
                 control={control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    value={field.value?.[1]}
-                    menuShouldPortal
-                    className="select control"
-                    disabled={false}
-                    options={ServiceNowHelper.getAvailableStatusOptions({
-                      getValues,
-                      currentAction: OnCallAGStatus.Silenced,
-                      alertReceiveChannelStore,
-                    })}
-                    onChange={(option: SelectableValue) => {
-                      setValue(
-                        'additional_settings.state_mapping.silenced',
-                        option ? [option.label, option.value] : null
-                      );
-                      forceUpdate();
-                    }}
-                    {...selectCommonProps}
-                  />
-                )}
+                render={({ field }) => renderStatusCombobox(OnCallAGStatus.Silenced, field)}
               />
             </td>
           </tr>

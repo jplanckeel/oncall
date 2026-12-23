@@ -3,6 +3,8 @@
  * https://stackoverflow.com/a/65871118
  */
 import '@testing-library/jest-dom';
+// Combobox measures text with a canvas, which jsdom does not provide
+import 'jest-canvas-mock';
 
 import 'plugin/dayjs';
 

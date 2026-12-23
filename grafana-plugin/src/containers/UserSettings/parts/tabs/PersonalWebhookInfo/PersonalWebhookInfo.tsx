@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
 import { css } from '@emotion/css';
-import { LoadingPlaceholder, Button, Select, Stack, Field, TextArea, Icon } from '@grafana/ui';
+import { LoadingPlaceholder, Button, Combobox, Stack, Field, TextArea, Icon } from '@grafana/ui';
 import { PLUGIN_ROOT, StackSize } from 'helpers/consts';
 import { observer } from 'mobx-react';
 import { Controller, useForm } from 'react-hook-form';
@@ -151,9 +151,10 @@ export const PersonalWebhookInfo = observer(() => {
             name="webhook"
             control={control}
             render={({ field }) =>
-              <Select
-                {...field}
-                menuShouldPortal
+              <Combobox<string>
+                value={field.value}
+                onBlur={field.onBlur}
+                disabled={field.disabled}
                 placeholder={(user.messaging_backends?.WEBHOOK?.name as string) ?? 'Select webhook'}
                 onChange={({ value }) => field.onChange(value)}
                 options={webhookOptions}
