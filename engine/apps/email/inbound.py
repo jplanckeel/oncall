@@ -289,5 +289,7 @@ class InboundEmailWebhookView(AlertChannelDefiningMixin, APIView):
                 f"get_sender_from_email_message: issue during parsing sender from email message, getting raw value "
                 f"instead. Exception: {e}"
             )
-            sender = ", ".join(email.get_all("From"))
+            # use the raw header values: the parsed ones depend on the stdlib address parser, whose output for
+            # malformed addresses changes between Python releases
+            sender = ", ".join(str(value) for name, value in email.raw_items() if name.lower() == "from")
         return sender

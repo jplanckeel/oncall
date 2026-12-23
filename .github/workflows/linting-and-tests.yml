@@ -196,9 +196,9 @@ jobs:
     runs-on: ubuntu-latest-16-cores
     steps:
       - uses: actions/checkout@v3
-      - uses: actions/setup-go@v4
+      - uses: actions/setup-go@v5
         with:
-          go-version: "1.21.5"
+          go-version-file: grafana-plugin/go.mod
       - run: cd grafana-plugin && go test ./pkg/...
 
   unit-test-backend-mysql-rabbitmq:

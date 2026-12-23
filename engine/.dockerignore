@@ -1,8 +1,15 @@
-__pycache__
-.pytest_cache
-*.pyc
-celerybeat-schedule
-*.db
+# Patterns are anchored to the build context root: use **/ to match at any depth.
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/*.pyc
+**/celerybeat-schedule
+**/*.db
+**/*.sqlite3
+**/.env
+**/.env.*
+**/.venv
+**/venv
 ./extensions
 
-.DS_Store
+**/.DS_Store

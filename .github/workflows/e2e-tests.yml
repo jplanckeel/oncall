@@ -93,9 +93,9 @@ jobs:
         run: pnpm playwright install
 
       - name: Install Go
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@v5
         with:
-          go-version: "1.21.5"
+          go-version-file: grafana-plugin/go.mod
 
       - name: Install Mage
         run: go install github.com/magefile/mage@v1.15.0

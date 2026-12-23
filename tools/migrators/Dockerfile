@@ -1,4 +1,4 @@
-FROM python:3.13.11-alpine3.22
+FROM python:3.13.16-alpine3.24
 
 ENV PYTHONUNBUFFERED=1
 WORKDIR /app
