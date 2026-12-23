@@ -3,6 +3,7 @@ from random import randint
 from string import Template
 
 import requests
+from django.conf import settings
 from django.core.cache import cache
 from requests.auth import HTTPBasicAuth
 
@@ -51,7 +52,12 @@ class ExotelPhoneProvider(PhoneProvider):
         except requests.exceptions.HTTPError as http_err:
             logger.error(f"ExotelPhoneProvider.make_notification_call: failed {http_err}")
             raise FailedToMakeCall(graceful_msg=f"Failed make notification call to {number} http error")
-        except (requests.exceptions.ConnectionError, requests.exceptions.JSONDecodeError, TypeError) as err:
+        except (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.Timeout,
+            requests.exceptions.JSONDecodeError,
+            TypeError,
+        ) as err:
             logger.error(f"ExotelPhoneProvider.make_notification_call: failed {err}")
             raise FailedToMakeCall(graceful_msg=f"Failed make notification call to {number}")
 
@@ -77,7 +83,12 @@ class ExotelPhoneProvider(PhoneProvider):
         except requests.exceptions.HTTPError as http_err:
             logger.error(f"ExotelPhoneProvider.make_call: failed {http_err}")
             raise FailedToMakeCall(graceful_msg=f"Failed make call to {number} http error")
-        except (requests.exceptions.ConnectionError, requests.exceptions.JSONDecodeError, TypeError) as err:
+        except (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.Timeout,
+            requests.exceptions.JSONDecodeError,
+            TypeError,
+        ) as err:
             logger.error(f"ExotelPhoneProvider.make_call: failed {err}")
             raise FailedToMakeCall(graceful_msg=f"Failed make call to {number}")
 
@@ -100,7 +111,7 @@ class ExotelPhoneProvider(PhoneProvider):
 
         exotel_call_url = f"{EXOTEL_ENDPOINT}{live_settings.EXOTEL_ACCOUNT_SID}{EXOTEL_CALL_API}"
 
-        return requests.post(exotel_call_url, auth=auth, params=params)
+        return requests.post(exotel_call_url, auth=auth, params=params, timeout=settings.OUTGOING_HTTP_TIMEOUT)
 
     def _get_graceful_msg(self, body, number):
         if body:
@@ -133,7 +144,12 @@ class ExotelPhoneProvider(PhoneProvider):
         except requests.exceptions.HTTPError as http_err:
             logger.error(f"ExotelPhoneProvider.send_verification_sms: failed {http_err}")
             raise FailedToStartVerification(graceful_msg=self._get_graceful_msg(body, number))
-        except (requests.exceptions.ConnectionError, requests.exceptions.JSONDecodeError, TypeError) as err:
+        except (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.Timeout,
+            requests.exceptions.JSONDecodeError,
+            TypeError,
+        ) as err:
             logger.error(f"ExotelPhoneProvider.send_verification_sms: failed {err}")
             raise FailedToStartVerification(graceful_msg=f"Failed sending verification SMS to {number}")
 
@@ -149,7 +165,7 @@ class ExotelPhoneProvider(PhoneProvider):
 
         exotel_sms_url = f"{EXOTEL_ENDPOINT}{live_settings.EXOTEL_ACCOUNT_SID}{EXOTEL_SMS_API}"
 
-        return requests.post(exotel_sms_url, auth=auth, params=params)
+        return requests.post(exotel_sms_url, auth=auth, params=params, timeout=settings.OUTGOING_HTTP_TIMEOUT)
 
     def finish_verification(self, number, code):
         has = cache.get(self._cache_key(number))

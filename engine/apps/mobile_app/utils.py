@@ -37,7 +37,10 @@ def _send_push_notification_to_fcm_relay(message: Message) -> requests.Response:
     url = create_engine_url("mobile_app/v1/fcm_relay", override_base=settings.GRAFANA_CLOUD_ONCALL_API_URL)
 
     response = requests.post(
-        url, headers={"Authorization": live_settings.GRAFANA_CLOUD_ONCALL_TOKEN}, json=json.loads(str(message))
+        url,
+        headers={"Authorization": live_settings.GRAFANA_CLOUD_ONCALL_TOKEN},
+        json=json.loads(str(message)),
+        timeout=settings.OUTGOING_HTTP_TIMEOUT,
     )
     response.raise_for_status()
 

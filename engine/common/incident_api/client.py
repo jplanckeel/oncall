@@ -93,6 +93,7 @@ class IncidentAPIClient:
         return {"User-Agent": settings.GRAFANA_COM_USER_AGENT, "Authorization": f"Bearer {self.api_token}"}
 
     def _make_request(self, url, *args, **kwargs):
+        kwargs.setdefault("timeout", settings.OUTGOING_HTTP_TIMEOUT)
         try:
             response = requests.post(url, *args, **kwargs)
         except RequestException as e:

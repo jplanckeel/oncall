@@ -86,6 +86,7 @@ class CloudAuthApiClient:
                     "scopes": scopes,
                 },
             },
+            timeout=settings.OUTGOING_HTTP_TIMEOUT,
         )
 
         if response.status_code != status.HTTP_200_OK:

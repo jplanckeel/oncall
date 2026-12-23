@@ -2,6 +2,7 @@ from unittest.mock import Mock, PropertyMock, call, patch
 
 import pytest
 import requests
+from django.conf import settings
 from django.test import override_settings
 from django.utils import timezone
 
@@ -69,7 +70,7 @@ def test_send_alert_group_escalation_auditor_task_heartbeat_does_not_call_the_he
 def test_send_alert_group_escalation_auditor_task_heartbeat_calls_the_heartbeat_url_if_one_is_configured(mock_requests):
     send_alert_group_escalation_auditor_task_heartbeat()
 
-    mock_requests.get.assert_called_once_with(MOCKED_HEARTBEAT_URL)
+    mock_requests.get.assert_called_once_with(MOCKED_HEARTBEAT_URL, timeout=settings.OUTGOING_HTTP_TIMEOUT)
     mock_requests.get.return_value.raise_for_status.assert_called_once_with()
 
 
@@ -87,7 +88,7 @@ def test_send_alert_group_escalation_auditor_task_heartbeat_raises_an_exception_
     with pytest.raises(requests.exceptions.HTTPError):
         send_alert_group_escalation_auditor_task_heartbeat()
 
-    mock_requests.get.assert_called_once_with(MOCKED_HEARTBEAT_URL)
+    mock_requests.get.assert_called_once_with(MOCKED_HEARTBEAT_URL, timeout=settings.OUTGOING_HTTP_TIMEOUT)
     mock_requests.get.return_value.raise_for_status.assert_called_once_with()
 
 

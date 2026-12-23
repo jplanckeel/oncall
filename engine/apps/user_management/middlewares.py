@@ -1,6 +1,7 @@
 import logging
 
 import requests
+from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.utils.deprecation import MiddlewareMixin
 from rest_framework import status
@@ -43,22 +44,26 @@ class OrganizationMovedMiddleware(MiddlewareMixin):
                 for k in AMAZON_SNS_HEADERS:
                     headers[k] = request.headers.get(k)
 
-            response = self.make_request(request.method, url, headers, request.body)
+            try:
+                response = self.make_request(request.method, url, headers, request.body)
+            except requests.exceptions.Timeout:
+                logger.warning(f"Timeout while forwarding a request to the migration destination: {request.path}")
+                return HttpResponse("Migration destination timed out", status=status.HTTP_504_GATEWAY_TIMEOUT)
             return HttpResponse(response.content, status=response.status_code)
 
     def make_request(self, method, url, headers, body):
         if method == "GET":
-            return requests.get(url, headers=headers)
+            return requests.get(url, headers=headers, timeout=settings.OUTGOING_HTTP_TIMEOUT)
         elif method == "POST":
-            return requests.post(url, data=body, headers=headers)
+            return requests.post(url, data=body, headers=headers, timeout=settings.OUTGOING_HTTP_TIMEOUT)
         elif method == "PUT":
-            return requests.put(url, data=body, headers=headers)
+            return requests.put(url, data=body, headers=headers, timeout=settings.OUTGOING_HTTP_TIMEOUT)
         elif method == "DELETE":
-            return requests.delete(url, headers=headers)
+            return requests.delete(url, headers=headers, timeout=settings.OUTGOING_HTTP_TIMEOUT)
         elif method == "OPTIONS":
-            return requests.options(url, headers=headers)
+            return requests.options(url, headers=headers, timeout=settings.OUTGOING_HTTP_TIMEOUT)
         elif method == "PATCH":
-            return requests.patch(url, data=body, headers=headers)
+            return requests.patch(url, data=body, headers=headers, timeout=settings.OUTGOING_HTTP_TIMEOUT)
 
 
 class OrganizationDeletedMiddleware(MiddlewareMixin):
