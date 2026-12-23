@@ -9,6 +9,7 @@ on:
 
 jobs:
   call-update-helm-repo:
+    if: github.repository == 'grafana/oncall'
     uses: grafana/helm-charts/.github/workflows/update-helm-repo.yaml@64b1c8260d69a9b1d9a186df25c51358b92f7662
     permissions:
       id-token: write
