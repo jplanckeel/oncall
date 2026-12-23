@@ -7,8 +7,9 @@ import dayjs from 'dayjs';
 import { HTML_ID } from 'helpers/DOM';
 import { UserActions } from 'helpers/authorization/authorization';
 import { observer } from 'mobx-react';
-import { CSSTransition, TransitionGroup } from 'react-transition-group';
+import { TransitionGroup } from 'react-transition-group';
 
+import { CSSTransitionWithRef } from 'components/CSSTransitionWithRef/CSSTransitionWithRef';
 import { ScheduleFiltersType } from 'components/ScheduleFilters/ScheduleFilters.types';
 import { Tag } from 'components/Tag/Tag';
 import { Text } from 'components/Text/Text';
@@ -172,7 +173,7 @@ class _Rotations extends Component<RotationsProps, RotationsState> {
                   />
                 )}
                 {layers.map((layer, layerIndex) => (
-                  <CSSTransition
+                  <CSSTransitionWithRef
                     key={layerIndex}
                     timeout={DEFAULT_TRANSITION_TIMEOUT}
                     classNames={{ ...getAnimationClasses() }}
@@ -197,7 +198,7 @@ class _Rotations extends Component<RotationsProps, RotationsState> {
                           `}
                         >
                           {layer.shifts.map(({ shiftId, isPreview, events }, rotationIndex) => (
-                            <CSSTransition
+                            <CSSTransitionWithRef
                               key={rotationIndex}
                               timeout={DEFAULT_TRANSITION_TIMEOUT}
                               classNames={{ ...getAnimationClasses() }}
@@ -217,12 +218,12 @@ class _Rotations extends Component<RotationsProps, RotationsState> {
                                 filters={filters}
                                 onSlotClick={onSlotClick}
                               />
-                            </CSSTransition>
+                            </CSSTransitionWithRef>
                           ))}
                         </TransitionGroup>
                       </div>
                     </div>
-                  </CSSTransition>
+                  </CSSTransitionWithRef>
                 ))}
               </TransitionGroup>
             ) : (

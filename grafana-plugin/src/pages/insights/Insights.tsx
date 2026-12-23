@@ -149,6 +149,8 @@ const getRootScene = (config: InsightsConfig, variables: ReturnType<typeof getVa
       new SceneAppPage({
         title: 'OnCall Insights',
         url: `${PLUGIN_ROOT}/insights`,
+        // relative to the plugin route rendering this scene app (`insights`)
+        routePath: '*',
         getScene: () =>
           new EmbeddedScene({
             $timeRange: new SceneTimeRange({ from: 'now-24h', to: 'now' }),

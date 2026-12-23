@@ -2,7 +2,6 @@ import { ComponentClass } from 'react';
 
 import { AppPlugin, PluginExtensionPoints } from '@grafana/data';
 import { getIsIrmPluginPresent, IRM_TAB } from 'helpers/consts';
-import { isCurrentGrafanaVersionEqualOrGreaterThan } from 'helpers/helpers';
 
 import { MobileAppConnectionWrapper } from 'containers/MobileAppConnection/MobileAppConnection';
 import { PluginConfigPage } from 'containers/PluginConfigPage/PluginConfigPage';
@@ -17,37 +16,14 @@ const plugin = new AppPlugin<OnCallPluginMetaJSONData>().setRootPage(GrafanaPlug
   id: 'configuration',
 });
 
-if (isUseProfileExtensionPointEnabled()) {
-  const extensionPointId = PluginExtensionPoints.UserProfileTab;
-
-  if (plugin.addComponent) {
-    // v11+ (including v12)
-    plugin.addComponent({
-      title: IRM_TAB,
-      description: 'IRM settings',
-      component: MobileAppConnectionWrapper,
-      targets: [extensionPointId],
-    });
-  } else if ('configureExtensionComponent' in plugin) {
-    // v10 only (configureExtensionComponent removed in v12)
-    // eslint-disable-next-line
-    plugin.configureExtensionComponent({
-      component: MobileAppConnectionWrapper,
-      title: IRM_TAB,
-      description: 'IRM settings',
-      extensionPointId: extensionPointId,
-    });
-  }
-}
-
-function isUseProfileExtensionPointEnabled(): boolean {
-  return (
-    isCurrentGrafanaVersionEqualOrGreaterThan({ minMajor: 10, minMinor: 3 }) &&
-    PluginExtensionPoints != null &&
-    'UserProfileTab' in PluginExtensionPoints &&
-    !getIsIrmPluginPresent() &&
-    !!(plugin.addComponent || 'configureExtensionComponent' in plugin)
-  );
+// Add the IRM settings tab to the user profile, unless the IRM plugin (which provides its own) is installed
+if (!getIsIrmPluginPresent()) {
+  plugin.addComponent({
+    title: IRM_TAB,
+    description: 'IRM settings',
+    component: MobileAppConnectionWrapper,
+    targets: [PluginExtensionPoints.UserProfileTab],
+  });
 }
 
 export { plugin };

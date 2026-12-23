@@ -7,8 +7,9 @@ import dayjs from 'dayjs';
 import { HTML_ID } from 'helpers/DOM';
 import { UserActions } from 'helpers/authorization/authorization';
 import { observer } from 'mobx-react';
-import { CSSTransition, TransitionGroup } from 'react-transition-group';
+import { TransitionGroup } from 'react-transition-group';
 
+import { CSSTransitionWithRef } from 'components/CSSTransitionWithRef/CSSTransitionWithRef';
 import { ScheduleFiltersType } from 'components/ScheduleFilters/ScheduleFilters.types';
 import { Tag } from 'components/Tag/Tag';
 import { Text } from 'components/Text/Text';
@@ -150,7 +151,11 @@ class _ScheduleOverrides extends Component<ScheduleOverridesProps, ScheduleOverr
                   </Text>
                 </Tag>
                 {shiftSwaps.map(({ isPreview, events }, index) => (
-                  <CSSTransition key={index} timeout={DEFAULT_TRANSITION_TIMEOUT} classNames={{ ...animationStyles }}>
+                  <CSSTransitionWithRef
+                    key={index}
+                    timeout={DEFAULT_TRANSITION_TIMEOUT}
+                    classNames={{ ...animationStyles }}
+                  >
                     <Rotation
                       events={events}
                       color={SHIFT_SWAP_COLOR}
@@ -163,23 +168,27 @@ class _ScheduleOverrides extends Component<ScheduleOverridesProps, ScheduleOverr
                       transparent={isPreview}
                       filters={filters}
                     />
-                  </CSSTransition>
+                  </CSSTransitionWithRef>
                 ))}
               </TransitionGroup>
             ) : null}
             <TransitionGroup className={cx(styles.layer, { [styles.layerFirst]: !shiftSwaps || !shiftSwaps.length })}>
               {shifts && shifts.length ? (
-                <CSSTransition key={-1} timeout={DEFAULT_TRANSITION_TIMEOUT} classNames={{ ...animationStyles }}>
+                <CSSTransitionWithRef key={-1} timeout={DEFAULT_TRANSITION_TIMEOUT} classNames={{ ...animationStyles }}>
                   <Tag className={styles.layerTitle}>
                     <Text type="primary" size="small">
                       Overrides
                     </Text>
                   </Tag>
-                </CSSTransition>
+                </CSSTransitionWithRef>
               ) : null}
               {shifts && shifts.length ? (
                 shifts.map(({ shiftId, isPreview, events }, index) => (
-                  <CSSTransition key={index} timeout={DEFAULT_TRANSITION_TIMEOUT} classNames={{ ...animationStyles }}>
+                  <CSSTransitionWithRef
+                    key={index}
+                    timeout={DEFAULT_TRANSITION_TIMEOUT}
+                    classNames={{ ...animationStyles }}
+                  >
                     <Rotation
                       events={events}
                       color={getOverrideColor(index)}
@@ -189,10 +198,10 @@ class _ScheduleOverrides extends Component<ScheduleOverridesProps, ScheduleOverr
                       transparent={isPreview}
                       filters={filters}
                     />
-                  </CSSTransition>
+                  </CSSTransitionWithRef>
                 ))
               ) : (
-                <CSSTransition key={0} timeout={DEFAULT_TRANSITION_TIMEOUT} classNames={{ ...animationStyles }}>
+                <CSSTransitionWithRef key={0} timeout={DEFAULT_TRANSITION_TIMEOUT} classNames={{ ...animationStyles }}>
                   <Rotation
                     key={0}
                     events={[]}
@@ -200,7 +209,7 @@ class _ScheduleOverrides extends Component<ScheduleOverridesProps, ScheduleOverr
                       this.onRotationClick('new', shiftStart, shiftEnd);
                     }}
                   />
-                </CSSTransition>
+                </CSSTransitionWithRef>
               )}
             </TransitionGroup>
           </div>

@@ -23,8 +23,9 @@ import { UserActions } from 'helpers/authorization/authorization';
 import { openErrorNotification } from 'helpers/helpers';
 import { useIsLoading } from 'helpers/hooks';
 import { observer } from 'mobx-react';
-import { CSSTransition, TransitionGroup } from 'react-transition-group';
+import { TransitionGroup } from 'react-transition-group';
 
+import { CSSTransitionWithRef } from 'components/CSSTransitionWithRef/CSSTransitionWithRef';
 import { RenderConditionally } from 'components/RenderConditionally/RenderConditionally';
 import { Text } from 'components/Text/Text';
 import { WithPermissionControlTooltip } from 'containers/WithPermissionControl/WithPermissionControlTooltip';
@@ -156,7 +157,7 @@ export const ColumnsSelector: React.FC<ColumnsSelectorProps> = observer(
             <SortableContext items={mapColumnsToDndItems(visibleColumns)} strategy={verticalListSortingStrategy}>
               <TransitionGroup>
                 {visibleColumns.map((column) => (
-                  <CSSTransition
+                  <CSSTransitionWithRef
                     key={getColumnCombinedID(column)}
                     timeout={TRANSITION_MS}
                     unmountOnExit
@@ -168,7 +169,7 @@ export const ColumnsSelector: React.FC<ColumnsSelectorProps> = observer(
                       onItemChange={onItemChange}
                       onColumnRemoval={onConfirmRemovalModalOpen}
                     />
-                  </CSSTransition>
+                  </CSSTransitionWithRef>
                 ))}
               </TransitionGroup>
             </SortableContext>
@@ -189,14 +190,14 @@ export const ColumnsSelector: React.FC<ColumnsSelectorProps> = observer(
             <SortableContext items={mapColumnsToDndItems(hiddenColumns)} strategy={verticalListSortingStrategy}>
               <TransitionGroup>
                 {hiddenColumns.map((column) => (
-                  <CSSTransition key={getColumnCombinedID(column)} timeout={TRANSITION_MS} classNames="fade">
+                  <CSSTransitionWithRef key={getColumnCombinedID(column)} timeout={TRANSITION_MS} classNames="fade">
                     <ColumnRow
                       key={getColumnCombinedID(column)}
                       column={column}
                       onItemChange={onItemChange}
                       onColumnRemoval={onConfirmRemovalModalOpen}
                     />
-                  </CSSTransition>
+                  </CSSTransitionWithRef>
                 ))}
               </TransitionGroup>
             </SortableContext>

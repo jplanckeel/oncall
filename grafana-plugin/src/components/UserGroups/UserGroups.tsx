@@ -1,10 +1,26 @@
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { CSSProperties, useCallback, useEffect, useMemo, useRef } from 'react';
 
+import {
+  closestCenter,
+  DndContext,
+  DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { cx } from '@emotion/css';
 import { Stack, IconButton, useStyles2 } from '@grafana/ui';
 import { arrayMoveImmutable } from 'array-move';
 import { UserActions } from 'helpers/authorization/authorization';
-import { SortableContainer, SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { bem } from 'styles/utils.styles';
 
 import { Text } from 'components/Text/Text';
@@ -24,9 +40,8 @@ interface UserGroupsProps {
   disabled?: boolean;
 }
 
-const DragHandle = () => <IconButton aria-label="Drag" className={cx('icon')} name="draggabledots" />;
-
-const SortableHandleHoc = SortableHandle(DragHandle);
+// Dropping an item on the "Add user group" entry moves it to a new group
+const NEW_GROUP_KEY = 'new-group';
 
 export const UserGroups = (props: UserGroupsProps) => {
   const styles = useStyles2(getUserGroupStyles);
@@ -80,7 +95,7 @@ export const UserGroups = (props: UserGroupsProps) => {
   const items = useMemo(() => toPlainArray(value), [value]);
 
   const onSortEnd = useCallback(
-    ({ oldIndex, newIndex }) => {
+    ({ oldIndex, newIndex }: { oldIndex: number; newIndex: number }) => {
       const newPlainArray = arrayMoveImmutable(items, oldIndex, newIndex);
 
       onChange(fromPlainArray(newPlainArray, newIndex > items.length));
@@ -94,8 +109,8 @@ export const UserGroups = (props: UserGroupsProps) => {
     };
   };
 
-  const renderItem = (item: Item, index: number) => (
-    <li className={styles.user}>
+  const renderItem = (item: Item, index: number, sortable: SortableRenderProps) => (
+    <li className={styles.user} ref={sortable.setNodeRef} style={sortable.style}>
       {renderUser(item.data)}
       {!disabled && (
         <div className={styles.userButtons}>
@@ -106,7 +121,13 @@ export const UserGroups = (props: UserGroupsProps) => {
               name="trash-alt"
               onClick={getDeleteItemHandler(index)}
             />
-            <SortableHandleHoc />
+            <IconButton
+              aria-label="Drag to reorder"
+              className={cx('icon')}
+              name="draggabledots"
+              ref={sortable.setActivatorNodeRef}
+              {...sortable.handleProps}
+            />
           </Stack>
         </div>
       )}
@@ -131,15 +152,10 @@ export const UserGroups = (props: UserGroupsProps) => {
         )}
         <SortableList
           renderItem={renderItem}
-          axis="y"
-          lockAxis="y"
-          helperClass={styles.sortable}
           items={items}
           onSortEnd={onSortEnd}
           handleAddGroup={handleAddUserGroup}
-          handleDeleteItem={handleDeleteUser}
           isMultipleGroups={isMultipleGroups}
-          useDragHandle
           allowCreate={!disabled}
         />
       </Stack>
@@ -147,62 +163,125 @@ export const UserGroups = (props: UserGroupsProps) => {
   );
 };
 
-interface SortableItemProps {
-  children: React.ReactElement;
+interface SortableRenderProps {
+  setNodeRef: (node: HTMLElement | null) => void;
+  setActivatorNodeRef: (node: HTMLElement | null) => void;
+  style: CSSProperties;
+  handleProps: Record<string, unknown>;
 }
 
-const SortableItem = SortableElement<SortableItemProps>(({ children }) => children);
+interface SortableEntryProps {
+  id: string;
+  disabled?: boolean;
+  children: (sortable: SortableRenderProps) => React.ReactElement;
+}
+
+const SortableEntry = ({ id, disabled, children }: SortableEntryProps) => {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+    // the "Add user group" entry can't be dragged but can be dropped on
+    disabled: disabled ? { draggable: true, droppable: false } : false,
+  });
+
+  return children({
+    setNodeRef,
+    setActivatorNodeRef,
+    style: { transform: CSS.Translate.toString(transform), transition, zIndex: isDragging ? 1 : undefined },
+    handleProps: { ...attributes, ...listeners },
+  });
+};
 
 interface SortableListProps {
   items: Item[];
+  onSortEnd: (event: { oldIndex: number; newIndex: number }) => void;
   handleAddGroup: () => void;
-  handleDeleteItem: (index: number) => void;
   isMultipleGroups: boolean;
-  renderItem: (item: Item, index: number) => React.ReactElement;
+  renderItem: (item: Item, index: number, sortable: SortableRenderProps) => React.ReactElement;
   allowCreate?: boolean;
 }
 
-export const SortableList = SortableContainer<SortableListProps>(
-  ({ items, handleAddGroup, isMultipleGroups, renderItem, allowCreate }) => {
-    const listRef = useRef<HTMLUListElement>();
-    const styles = useStyles2(getUserGroupStyles);
+const SortableList = ({
+  items,
+  onSortEnd,
+  handleAddGroup,
+  isMultipleGroups,
+  renderItem,
+  allowCreate,
+}: SortableListProps) => {
+  const listRef = useRef<HTMLUListElement>();
+  const styles = useStyles2(getUserGroupStyles);
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
 
-    useEffect(() => {
-      const container = listRef.current;
+  const showNewGroup = allowCreate && isMultipleGroups && items[items.length - 1]?.type === 'item';
+  const ids = useMemo(
+    () => [...items.map((item) => item.key), ...(showNewGroup ? [NEW_GROUP_KEY] : [])],
+    [items, showNewGroup]
+  );
 
-      container.scroll({
-        left: 0,
-        top: container.scrollHeight,
-        behavior: 'smooth',
-      });
-    }, [items]);
+  useEffect(() => {
+    const container = listRef.current;
 
-    return (
-      <ul className={styles.groups} ref={listRef}>
-        {items.map((item, index) =>
-          item.type === 'item' ? (
-            <SortableItem key={item.key} index={index}>
-              {renderItem(item, index)}
-            </SortableItem>
-          ) : isMultipleGroups ? (
-            <SortableItem key={item.key} index={index}>
-              <li className={styles.separator}>
-                <Text type="secondary">{item.data.name}</Text>
-              </li>
-            </SortableItem>
-          ) : null
-        )}
-        {allowCreate && isMultipleGroups && items[items.length - 1]?.type === 'item' && (
-          <SortableItem disabled key="New Group" index={items.length + 1}>
-            <li
-              onClick={handleAddGroup}
-              className={cx(styles.separator, { [bem(styles.separator, 'clickable')]: true })}
-            >
-              <Text type="primary">+ Add user group</Text>
-            </li>
-          </SortableItem>
-        )}
-      </ul>
-    );
-  }
-);
+    container.scroll({
+      left: 0,
+      top: container.scrollHeight,
+      behavior: 'smooth',
+    });
+  }, [items]);
+
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) {
+      return;
+    }
+    const oldIndex = ids.indexOf(String(active.id));
+    // an index past the last item tells onSortEnd to create a new group
+    const newIndex = over.id === NEW_GROUP_KEY ? items.length + 1 : ids.indexOf(String(over.id));
+    if (oldIndex !== -1 && newIndex !== -1) {
+      onSortEnd({ oldIndex, newIndex });
+    }
+  };
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      modifiers={[restrictToVerticalAxis]}
+      onDragEnd={handleDragEnd}
+    >
+      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+        <ul className={styles.groups} ref={listRef}>
+          {items.map((item, index) =>
+            item.type === 'item' ? (
+              <SortableEntry key={item.key} id={item.key}>
+                {(sortable) => renderItem(item, index, sortable)}
+              </SortableEntry>
+            ) : isMultipleGroups ? (
+              <SortableEntry key={item.key} id={item.key}>
+                {(sortable) => (
+                  <li className={styles.separator} ref={sortable.setNodeRef} style={sortable.style}>
+                    <Text type="secondary">{item.data.name}</Text>
+                  </li>
+                )}
+              </SortableEntry>
+            ) : null
+          )}
+          {showNewGroup && (
+            <SortableEntry key={NEW_GROUP_KEY} id={NEW_GROUP_KEY} disabled>
+              {(sortable) => (
+                <li
+                  ref={sortable.setNodeRef}
+                  onClick={handleAddGroup}
+                  className={cx(styles.separator, { [bem(styles.separator, 'clickable')]: true })}
+                >
+                  <Text type="primary">+ Add user group</Text>
+                </li>
+              )}
+            </SortableEntry>
+          )}
+        </ul>
+      </SortableContext>
+    </DndContext>
+  );
+};

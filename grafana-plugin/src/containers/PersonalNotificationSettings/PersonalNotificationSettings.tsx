@@ -7,7 +7,7 @@ import { get } from 'lodash-es';
 import { observer } from 'mobx-react';
 
 import { NotificationPolicy } from 'components/Policy/NotificationPolicy';
-import { SortableList } from 'components/SortableList/SortableList';
+import { SortableList, SortEndEvent } from 'components/SortableList/SortableList';
 import { Text } from 'components/Text/Text';
 import { Timeline } from 'components/Timeline/Timeline';
 import { WithPermissionControlTooltip } from 'containers/WithPermissionControl/WithPermissionControlTooltip';
@@ -31,7 +31,7 @@ export const PersonalNotificationSettings = observer((props: PersonalNotificatio
 
   const getNotificationPolicySortEndHandler = useCallback(
     (indexOffset: number) => {
-      return ({ oldIndex, newIndex }: any) => {
+      return ({ oldIndex, newIndex }: SortEndEvent) => {
         userStore.moveNotificationPolicyToPosition(userPk, oldIndex, newIndex, indexOffset);
       };
     },
@@ -117,23 +117,18 @@ export const PersonalNotificationSettings = observer((props: PersonalNotificatio
     <div className={styles.root}>
       {title}
       <SortableList
-        helperClass={styles.sortableHelper}
         className={styles.steps}
-        axis="y"
-        lockAxis="y"
+        items={notificationPolicies.map((notificationPolicy: NotificationPolicyType) => notificationPolicy.id)}
         onSortEnd={getNotificationPolicySortEndHandler(offset)}
-        useDragHandle
       >
         {notificationPolicies.map((notificationPolicy: NotificationPolicyType, index: number) => (
           <NotificationPolicy
-            // @ts-ignore
             userAction={userAction}
             key={notificationPolicy.id}
-            index={index}
             number={index + 1}
             telegramVerified={Boolean(user.telegram_configuration)}
             phoneStatus={getPhoneStatus()}
-            isMobileAppConnected={isMobileAppConnected}
+            isMobileAppConnected={Boolean(isMobileAppConnected)}
             showCloudConnectionWarning={showCloudConnectionWarning}
             slackTeamIdentity={store.organizationStore.currentOrganization?.slack_team_identity}
             slackUserIdentity={user.slack_user_identity}
@@ -178,10 +173,6 @@ const getStyles = () => {
 
     steps: css`
       margin: 15px 0 0 15px;
-    `,
-
-    sortableHelper: css`
-      z-index: 1062;
     `,
   };
 };
