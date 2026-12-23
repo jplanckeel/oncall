@@ -50,7 +50,11 @@ jobs:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
           image="${DOCKERHUB_IMAGE:-${DOCKERHUB_USERNAME}/oncall}"
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then version="${GITHUB_REF_NAME#v}"; else version="dev-${GITHUB_SHA::7}"; fi
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="dev-${GITHUB_SHA::7}"
+          fi
           echo "image=${image}" >> "$GITHUB_OUTPUT"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
@@ -68,12 +72,14 @@ jobs:
         with:
           images: ${{ steps.meta-input.outputs.image }}
           flavor: latest=false
+          # yamllint disable rule:line-length
           tags: |
             type=match,pattern=v(.*),group=1,enable=${{ github.ref_type == 'tag' }}
             type=ref,event=tag
             type=sha,format=short
             type=raw,value=latest,enable=${{ github.ref_type == 'tag' && (!contains(github.ref_name, '-') || contains(github.ref_name, '-fork.')) }}
             type=raw,value=${{ inputs.tag }},enable=${{ github.event_name == 'workflow_dispatch' && inputs.tag != '' }}
+          # yamllint enable rule:line-length
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3

@@ -23,7 +23,7 @@ on:
 jobs:
   verify-release-label-added:
     # see comment above
-    if: github.event_name == 'pull_request'
+    if: github.repository == 'grafana/oncall' && github.event_name == 'pull_request'
     name: Verify Release Label Added
     runs-on: ubuntu-latest
     steps:

@@ -15,6 +15,11 @@ concurrency:
 jobs:
   build-engine-docker-image-and-publish-to-dockerhub:
     name: Build engine Docker image and publish to Dockerhub
+    # publishes to grafana/oncall. Forks publish their image with fork-docker-image.yml
+    if: github.repository == 'grafana/oncall'
+    permissions:
+      contents: read
+      id-token: write
     uses: ./.github/workflows/build-engine-docker-image-and-publish-to-dockerhub.yml
     with:
       # https://github.com/docker/metadata-action?tab=readme-ov-file#tags-input
