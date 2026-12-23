@@ -131,13 +131,3 @@ export const bem = (...args: string[]) =>
     return (out += '-');
   }, '');
 
-export enum Colors {
-  ALWAYS_GREY = '#ccccdc',
-  GRAY_8 = '#595959',
-  GRAY_9 = '#434343',
-  GREEN_5 = '#6ccf8e',
-  GREEN_6 = '#73d13d',
-  BORDER = 'rgba(204, 204, 220, 0.25)',
-  CYAN_1 = '#e6fffb',
-  HOVER = 'rgba(244, 245, 245)',
-}

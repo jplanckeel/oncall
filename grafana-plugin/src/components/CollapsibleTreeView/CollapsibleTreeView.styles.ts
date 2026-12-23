@@ -1,6 +1,5 @@
 import { css } from '@emotion/css';
 import { GrafanaTheme2 } from '@grafana/data';
-import { Colors } from 'styles/utils.styles';
 
 export const getCollapsibleTreeStyles = (theme: GrafanaTheme2) => {
   return {
@@ -54,14 +53,14 @@ export const getCollapsibleTreeStyles = (theme: GrafanaTheme2) => {
       position: absolute;
       top: 0;
       left: -30px;
-      color: ${Colors.ALWAYS_GREY};
+      color: ${theme.colors.text.secondary};
       width: 28px;
       height: 28px;
       text-align: center;
       background-color: ${theme.colors.background.primary} !important;
       border: 1px solid ${theme.colors.background.primary};
       z-index: 100;
-      border-radius: 4px;
+      border-radius: ${theme.shape.radius.default};
       padding: 0;
       display: flex;
       align-items: center;
@@ -70,14 +69,14 @@ export const getCollapsibleTreeStyles = (theme: GrafanaTheme2) => {
 
       path {
         // this will overwrite all icons below to be gray
-        fill: ${Colors.ALWAYS_GREY};
+        fill: ${theme.colors.text.secondary};
       }
     `,
 
     numberIcon: css`
       width: 28px;
       height: 28px;
-      border-radius: 50%;
+      border-radius: ${theme.shape.radius.circle};
       text-align: center;
       line-height: 28px;
       font-size: 14px;

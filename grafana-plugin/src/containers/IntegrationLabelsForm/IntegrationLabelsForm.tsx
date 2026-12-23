@@ -97,7 +97,7 @@ export const IntegrationLabelsForm = observer((props: IntegrationLabelsFormProps
         }
         onClose={onHide}
         closeOnMaskClick={false}
-        width="640px"
+        size="md"
       >
         <Stack direction="column" gap={StackSize.lg}>
           <RenderConditionally shouldRender={getIsTooManyLabelsWarningVisible(alertGroupLabels)}>

@@ -1,8 +1,7 @@
-import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { css } from '@emotion/css';
-import { SelectableValue } from '@grafana/data';
-import { Select } from '@grafana/ui';
+import { Combobox, ComboboxOption } from '@grafana/ui';
 import dayjs from 'dayjs';
 import { sortBy } from 'lodash-es';
 import { observer } from 'mobx-react';
@@ -15,7 +14,17 @@ interface TimezoneOption {
   value: number; // utcOffset
   label: string;
   description: string;
+  timezone?: string;
 }
+
+// Combobox values: the utcOffset as a string, or this prefix + a timezone name for the "Select <timezone>" option
+const CREATE_OPTION_PREFIX = 'create:';
+
+const toComboboxOption = ({ value, label, description }: TimezoneOption): ComboboxOption<string> => ({
+  value: String(value),
+  label,
+  description: description || undefined,
+});
 
 interface UserTimezoneSelectProps {
   scheduleId?: string;
@@ -65,15 +74,37 @@ export const UserTimezoneSelect: FC<UserTimezoneSelectProps> = observer(({ sched
 
   const selectedOption = options.find(({ value }) => value === store.timezoneStore.selectedTimezoneOffset);
 
-  const filterOption = useCallback((item: SelectableValue<number>, searchQuery: string) => {
-    const { data } = item;
+  // memoized on content: a new object on each render would make Combobox reset the typed search
+  const selectedValue = useMemo(
+    () => (selectedOption ? toComboboxOption(selectedOption) : null),
+    [selectedOption?.value, selectedOption?.label, selectedOption?.description]
+  );
 
-    return ['label', 'description', 'timezone'].some((key: string) => {
-      if (data.__isNew_) {
-        return true;
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+
+  // Async options so that the search also matches users (description) and timezone names, and so that a matching
+  // timezone can be picked even when no user is in it (replaces the former allowCustomValue / onCreateOption)
+  const loadOptions = useCallback(async (search: string): Promise<Array<ComboboxOption<string>>> => {
+    const query = search.toLowerCase();
+
+    const result = optionsRef.current
+      .filter((option) =>
+        [option.label, option.description, option.timezone].some((field) => field?.toLowerCase().includes(query))
+      )
+      .map(toComboboxOption);
+
+    if (query) {
+      const matched = allTimezones.find((tz) => tz.toLowerCase().includes(query));
+      if (matched) {
+        result.push({
+          value: `${CREATE_OPTION_PREFIX}${matched}`,
+          label: `Select ${getTzOffsetString(dayjs().tz(matched))} (${matched})`,
+        });
       }
-      return data[key]?.toLowerCase().includes(searchQuery.toLowerCase());
-    });
+    }
+
+    return result;
   }, []);
 
   useEffect(() => {
@@ -83,8 +114,7 @@ export const UserTimezoneSelect: FC<UserTimezoneSelectProps> = observer(({ sched
   }, [options]);
 
   const handleCreateOption = useCallback(
-    (value: string) => {
-      const matched = allTimezones.find((tz) => tz.toLowerCase().includes(value.toLowerCase()));
+    (matched: string) => {
       if (matched) {
         const now = dayjs().tz(matched);
         const utcOffset = now.utcOffset();
@@ -116,27 +146,22 @@ export const UserTimezoneSelect: FC<UserTimezoneSelectProps> = observer(({ sched
       `}
       data-testid="timezone-select"
     >
-      <Select
-        value={selectedOption}
-        onChange={(option) => {
-          store.timezoneStore.setSelectedTimezoneOffset(option.value);
+      <Combobox<string>
+        value={selectedValue}
+        onChange={({ value }) => {
+          if (value.startsWith(CREATE_OPTION_PREFIX)) {
+            handleCreateOption(value.slice(CREATE_OPTION_PREFIX.length));
+            return;
+          }
 
-          onChange(option.value);
+          const utcOffset = Number(value);
+          store.timezoneStore.setSelectedTimezoneOffset(utcOffset);
+
+          onChange(utcOffset);
         }}
         width={30}
-        options={options}
-        filterOption={filterOption}
-        allowCustomValue
-        onCreateOption={handleCreateOption}
-        formatCreateLabel={(input: string) => {
-          const matched = allTimezones.find((tz) => tz.toLowerCase().includes(input.toLowerCase()));
-          const now = dayjs().tz(matched);
-          if (matched) {
-            return `Select ${getTzOffsetString(now)} (${matched})`;
-          } else {
-            return `Not found`;
-          }
-        }}
+        options={loadOptions}
+        noOptionsMessage="Not found"
       />
     </div>
   );

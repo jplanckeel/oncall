@@ -1,15 +1,15 @@
 import React, { useEffect, useReducer } from 'react';
 
 import { css, cx } from '@emotion/css';
-import { SelectableValue } from '@grafana/data';
 import {
   Button,
+  Combobox,
+  ComboboxOption,
   Drawer,
   Icon,
   IconButton,
   Input,
   RadioButtonGroup,
-  Select,
   Tooltip,
   Stack,
   useStyles2,
@@ -217,7 +217,7 @@ export const IntegrationContactPoint: React.FC<{
           }}
         />
 
-        <Select
+        <Combobox<string>
           options={dataSourceOptions}
           onChange={onAlertManagerChange}
           value={selectedAlertManager}
@@ -225,8 +225,8 @@ export const IntegrationContactPoint: React.FC<{
         />
 
         {isExistingContactPoint ? (
-          <Select
-            options={contactPointOptions}
+          <Combobox<string>
+            options={contactPointOptions ?? []}
             onChange={onContactPointChange}
             value={selectedContactPoint}
             placeholder="Select Contact Point"
@@ -365,7 +365,7 @@ export const IntegrationContactPoint: React.FC<{
     }
   }
 
-  function onAlertManagerChange(option: SelectableValue<string>) {
+  function onAlertManagerChange(option: ComboboxOption<string>) {
     setState({
       selectedAlertManager: option.value,
       selectedContactPoint: null,
@@ -375,7 +375,7 @@ export const IntegrationContactPoint: React.FC<{
     });
   }
 
-  function onContactPointChange(option: SelectableValue<string>) {
+  function onContactPointChange(option: ComboboxOption<string>) {
     setState({ selectedContactPoint: option.value });
   }
 

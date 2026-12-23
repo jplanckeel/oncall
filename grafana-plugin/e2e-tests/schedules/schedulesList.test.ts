@@ -17,11 +17,7 @@ test('schedule calendar and list of schedules is correctly displayed', async ({ 
   await expect(nbOfSlotsInCalendar).toBeGreaterThan(0);
 
   // filter table to show only created schedule
-  await page
-    .locator('div')
-    .filter({ hasText: /^Search or filter results\.\.\.$/ })
-    .nth(1)
-    .click();
+  await page.getByPlaceholder('Search or filter results...').click();
   await page.keyboard.insertText(onCallScheduleName);
   await page.keyboard.press('Enter');
   await page.waitForTimeout(2000);

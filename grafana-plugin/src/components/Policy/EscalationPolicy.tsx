@@ -2,7 +2,7 @@ import React, { ChangeEvent } from 'react';
 
 import { cx } from '@emotion/css';
 import { GrafanaTheme2, SelectableValue } from '@grafana/data';
-import { Button, Input, Select, IconButton, withTheme2 } from '@grafana/ui';
+import { Button, Combobox, ComboboxOption, Input, IconButton, withTheme2 } from '@grafana/ui';
 import { UserActions } from 'helpers/authorization/authorization';
 import { openWarningNotification } from 'helpers/helpers';
 import { isNumber } from 'lodash-es';
@@ -13,12 +13,9 @@ import { getLabelBackgroundTextColorObject } from 'styles/utils.styles';
 
 import { PluginLink } from 'components/PluginLink/PluginLink';
 import { SortableItem } from 'components/SortableList/SortableList';
-import { Text } from 'components/Text/Text';
 import { TimeRange } from 'components/TimeRange/TimeRange';
 import { Timeline } from 'components/Timeline/Timeline';
 import { GSelect } from 'containers/GSelect/GSelect';
-import { TeamName } from 'containers/TeamName/TeamName';
-import { UserTooltip } from 'containers/UserTooltip/UserTooltip';
 import { WithPermissionControlTooltip } from 'containers/WithPermissionControl/WithPermissionControlTooltip';
 import { prepareEscalationPolicy } from 'models/escalation_policy/escalation_policy.helpers';
 import {
@@ -38,6 +35,16 @@ import { DragHandle } from './DragHandle';
 import { getEscalationPolicyStyles } from './EscalationPolicy.styles';
 import { POLICY_DURATION_LIST_MINUTES } from './Policy.consts';
 import { PolicyNote } from './PolicyNote';
+
+// Combobox options for the duration presets (in minutes). Typed values may also be custom strings (createCustomValue).
+const DURATION_OPTIONS_MINUTES: Array<ComboboxOption<number | string>> = POLICY_DURATION_LIST_MINUTES.map(
+  ({ value, label }) => ({ value: Number(value), label: String(label) })
+);
+
+const IMPORTANCE_OPTIONS: Array<ComboboxOption<number>> = [
+  { value: 0, label: 'Default', description: 'Manage "Default notifications" in personal settings' },
+  { value: 1, label: 'Important', description: 'Manage "Important notifications" in personal settings' },
+];
 
 interface EscalationPolicyBaseProps {
   data: EscalationPolicyType;
@@ -190,7 +197,6 @@ class _EscalationPolicy extends React.Component<EscalationPolicyProps, any> {
           className={cx(styles.select, styles.control, styles.multiSelect)}
           value={notify_to_users_queue}
           onChange={this.getOnChangeHandler('notify_to_users_queue')}
-          getOptionLabel={({ value }: SelectableValue) => <UserTooltip id={value} />}
           width={'auto'}
           items={userItems}
           fetchItemsFn={userStore.fetchItems}
@@ -207,43 +213,19 @@ class _EscalationPolicy extends React.Component<EscalationPolicyProps, any> {
     const styles = getEscalationPolicyStyles(theme);
 
     return (
-      <WithPermissionControlTooltip key="importance" userAction={UserActions.EscalationChainsWrite}>
-        <Select
-          menuShouldPortal
-          className={cx(styles.select, styles.control)}
-          disabled={isDisabled}
-          value={Number(important)}
-          // @ts-ignore
-          onChange={this.getOnSelectChangeHandler('important')}
-          options={[
-            {
-              value: 0,
-              label: 'Default',
-              // @ts-ignore
-              description: (
-                <>
-                  Manage&nbsp;"Default&nbsp;notifications"
-                  <br />
-                  in personal settings
-                </>
-              ),
-            },
-            {
-              value: 1,
-              label: 'Important',
-              // @ts-ignore
-              description: (
-                <>
-                  Manage&nbsp;"Important&nbsp;notifications"
-                  <br />
-                  in personal settings
-                </>
-              ),
-            },
-          ]}
-          width={'auto'}
-        />
-      </WithPermissionControlTooltip>
+      <div key="importance" className={cx(styles.select, styles.control)}>
+        <WithPermissionControlTooltip userAction={UserActions.EscalationChainsWrite}>
+          <Combobox<number>
+            disabled={isDisabled}
+            value={Number(important)}
+            onChange={this.getOnSelectChangeHandler('important')}
+            options={IMPORTANCE_OPTIONS}
+            data-testid="escalation-step-importance"
+            width="auto"
+            minWidth={12}
+          />
+        </WithPermissionControlTooltip>
+      </div>
     );
   }
 
@@ -258,20 +240,22 @@ class _EscalationPolicy extends React.Component<EscalationPolicyProps, any> {
     const { severity } = data;
 
     return (
-      <WithPermissionControlTooltip key="" userAction={UserActions.EscalationChainsWrite}>
-        <Select
-          menuShouldPortal
-          disabled={isDisabled}
-          placeholder="Severity"
-          className={cx(styles.select, styles.control)}
-          value={severity}
-          onChange={this.getOnSelectChangeHandler('severity')}
-          options={escalationPolicyStore.severityChoices.map((severity_choice) => ({
-            value: severity_choice.value,
-            label: severity_choice.display_name,
-          }))}
-        />
-      </WithPermissionControlTooltip>
+      <div key="severity" className={cx(styles.select, styles.control)}>
+        <WithPermissionControlTooltip userAction={UserActions.EscalationChainsWrite}>
+          <Combobox<string | number>
+            disabled={isDisabled}
+            placeholder="Severity"
+            value={severity}
+            onChange={this.getOnSelectChangeHandler('severity')}
+            options={escalationPolicyStore.severityChoices.map((severity_choice) => ({
+              value: severity_choice.value,
+              label: severity_choice.display_name,
+            }))}
+            width="auto"
+            minWidth={12}
+          />
+        </WithPermissionControlTooltip>
+      </div>
     );
   }
 
@@ -297,33 +281,33 @@ class _EscalationPolicy extends React.Component<EscalationPolicyProps, any> {
     const { wait_delay } = data;
 
     const styles = getEscalationPolicyStyles(theme);
-    const silenceOptions: SelectableValue[] = [...POLICY_DURATION_LIST_MINUTES];
 
     const waitDelayInSeconds = wait_delay ? parseFloat(wait_delay) : 0;
     const waitDelayInMinutes = waitDelayInSeconds / 60;
 
-    const waitDelayOptionItem = silenceOptions.find((opt) => opt.value === waitDelayInMinutes) || {
-      value: waitDelayInMinutes,
-      label: waitDelayInMinutes,
-    }; // either find it in the list or initialize it to show in the dropdown
-
     return (
-      <WithPermissionControlTooltip key="wait-delay" userAction={UserActions.EscalationChainsWrite}>
-        <Select
-          menuShouldPortal
-          disabled={isDisabled}
-          placeholder="Select or type"
-          className={cx(styles.select, styles.control)}
-          value={waitDelayInSeconds ? waitDelayOptionItem : undefined}
-          onChange={(option: SelectableValue) =>
-            this.getOnSelectChangeHandler('wait_delay')({ value: option.value * 60 })
-          }
-          options={silenceOptions}
-          width={'auto'}
-          allowCustomValue
-          onCreateOption={(option) => this.onCreateOption('wait_delay', option, true)}
-        />
-      </WithPermissionControlTooltip>
+      <div key="wait-delay" className={cx(styles.select, styles.control)}>
+        <WithPermissionControlTooltip userAction={UserActions.EscalationChainsWrite}>
+          <Combobox<number | string>
+            disabled={isDisabled}
+            placeholder="Select or type"
+            // a value missing from the presets is displayed as-is by Combobox
+            value={waitDelayInSeconds ? waitDelayInMinutes : null}
+            onChange={(option) => {
+              if (typeof option.value === 'string') {
+                // custom typed value
+                this.onCreateOption('wait_delay', option.value, true);
+              } else {
+                this.getOnSelectChangeHandler('wait_delay')({ value: option.value * 60 });
+              }
+            }}
+            options={DURATION_OPTIONS_MINUTES}
+            width="auto"
+            minWidth={12}
+            createCustomValue
+          />
+        </WithPermissionControlTooltip>
+      </div>
     );
   }
 
@@ -356,27 +340,29 @@ class _EscalationPolicy extends React.Component<EscalationPolicyProps, any> {
     const { num_minutes_in_window } = data;
     const styles = getEscalationPolicyStyles(theme);
 
-    const options: SelectableValue[] = [...POLICY_DURATION_LIST_MINUTES];
-
-    const optionValue = options.find((opt) => opt.value === num_minutes_in_window) || {
-      value: num_minutes_in_window,
-      label: num_minutes_in_window,
-    }; // either find it in the list or initialize it to show in the dropdown
-
     return (
-      <WithPermissionControlTooltip key="num_minutes_in_window" userAction={UserActions.EscalationChainsWrite}>
-        <Select
-          menuShouldPortal
-          disabled={isDisabled}
-          placeholder="Select or type"
-          className={cx(styles.select, styles.control)}
-          value={num_minutes_in_window ? optionValue : undefined}
-          onChange={this.getOnSelectChangeHandler('num_minutes_in_window')}
-          allowCustomValue
-          onCreateOption={(option) => this.onCreateOption('num_minutes_in_window', option)}
-          options={options}
-        />
-      </WithPermissionControlTooltip>
+      <div key="num_minutes_in_window" className={cx(styles.select, styles.control)}>
+        <WithPermissionControlTooltip userAction={UserActions.EscalationChainsWrite}>
+          <Combobox<number | string>
+            disabled={isDisabled}
+            placeholder="Select or type"
+            // a value missing from the presets is displayed as-is by Combobox
+            value={num_minutes_in_window ? num_minutes_in_window : null}
+            onChange={(option) => {
+              if (typeof option.value === 'string') {
+                // custom typed value
+                this.onCreateOption('num_minutes_in_window', option.value);
+              } else {
+                this.getOnSelectChangeHandler('num_minutes_in_window')(option);
+              }
+            }}
+            options={DURATION_OPTIONS_MINUTES}
+            width="auto"
+            minWidth={12}
+            createCustomValue
+          />
+        </WithPermissionControlTooltip>
+      </div>
     );
   }
 
@@ -410,15 +396,7 @@ class _EscalationPolicy extends React.Component<EscalationPolicyProps, any> {
           className={cx(styles.select, styles.control)}
           value={notify_schedule}
           onChange={this.getOnChangeHandler('notify_schedule')}
-          getOptionLabel={(item: SelectableValue) => {
-            const team = grafanaTeamItems[scheduleStore.items[item.value].team];
-            return (
-              <>
-                <Text>{item.label} </Text>
-                <TeamName team={team} size="small" />
-              </>
-            );
-          }}
+          getDescription={(schedule) => grafanaTeamItems[schedule.team]?.name}
         />
       </WithPermissionControlTooltip>
     );
@@ -490,15 +468,7 @@ class _EscalationPolicy extends React.Component<EscalationPolicyProps, any> {
           className={cx(styles.select, styles.control)}
           value={custom_webhook}
           onChange={this.getOnChangeHandler('custom_webhook')}
-          getOptionLabel={(item: SelectableValue) => {
-            const team = grafanaTeamStore.items[outgoingWebhookStore.items[item.value].team];
-            return (
-              <>
-                <Text>{item.label} </Text>
-                <TeamName team={team} size="small" />
-              </>
-            );
-          }}
+          getDescription={(webhook) => grafanaTeamStore.items[webhook.team]?.name}
           width={'auto'}
           filterOptions={(id) => {
             const webhook = outgoingWebhookStore.items[id];

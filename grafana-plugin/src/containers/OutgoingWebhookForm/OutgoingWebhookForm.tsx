@@ -204,7 +204,7 @@ const Presets = (props: PresetsProps) => {
   );
 
   return (
-    <Drawer scrollableContent title="New Outgoing Webhook" onClose={onHide} closeOnMaskClick={false} width="640px">
+    <Drawer scrollableContent title="New Outgoing Webhook" onClose={onHide} closeOnMaskClick={false} size="md">
       <div className={styles.content}>
         <Stack direction="column">
           <Text type="secondary">

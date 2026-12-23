@@ -1,11 +1,11 @@
 import { css } from '@emotion/css';
 import { GrafanaTheme2 } from '@grafana/data';
 
-export const getAvatarStyles = (_theme: GrafanaTheme2) => {
+export const getAvatarStyles = (theme: GrafanaTheme2) => {
   return {
     avatar: css`
       display: inline-block;
-      border-radius: 50%;
+      border-radius: ${theme.shape.radius.circle};
       overflow: hidden;
 
       &--xs {

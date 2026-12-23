@@ -29,7 +29,7 @@ export const getTimelineMarksStyles = (theme: GrafanaTheme2) => {
     `,
 
     weekdayEnd: css`
-      background: ${theme.isLight ? 'rgba(204, 204, 220, 0.11)' : 'rgba(204, 204, 220, 0.04)'};
+      background: ${theme.colors.action.hover};
     `,
 
     weekdayTitle: css`

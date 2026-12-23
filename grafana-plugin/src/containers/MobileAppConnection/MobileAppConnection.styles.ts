@@ -1,7 +1,7 @@
 import { css } from '@emotion/css';
-import { Colors } from 'styles/utils.styles';
+import { GrafanaTheme2 } from '@grafana/data';
 
-export const getMobileAppConnectionStyles = () => {
+export const getMobileAppConnectionStyles = (theme: GrafanaTheme2) => {
   return {
     container: css`
       display: flex;
@@ -43,7 +43,7 @@ export const getMobileAppConnectionStyles = () => {
     icon: css`
       margin-top: -6px;
       margin-left: 4px;
-      fill: ${Colors.GREEN_6};
+      fill: ${theme.colors.success.main};
     `,
 
     disconnectContainer: css`

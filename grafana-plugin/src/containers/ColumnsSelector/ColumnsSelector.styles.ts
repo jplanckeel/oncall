@@ -1,7 +1,7 @@
 import { css } from '@emotion/css';
 import { GrafanaTheme2 } from '@grafana/data';
 
-export const getColumnsSelectorStyles = (_theme: GrafanaTheme2) => {
+export const getColumnsSelectorStyles = (theme: GrafanaTheme2) => {
   return {
     columnsSelectorView: css`
       min-width: 230px;
@@ -66,7 +66,7 @@ export const getColumnsSelectorStyles = (_theme: GrafanaTheme2) => {
       &::before {
         top: 50%;
         left: 50%;
-        border-radius: 50%;
+        border-radius: ${theme.shape.radius.circle};
         transform: translate(-50%, -60%);
       }
     `,

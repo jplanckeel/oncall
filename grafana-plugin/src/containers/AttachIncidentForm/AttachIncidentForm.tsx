@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react';
 
 import { css, cx } from '@emotion/css';
-import { SelectableValue } from '@grafana/data';
 import { Button, Field, Icon, Modal, Stack } from '@grafana/ui';
 import { UserActions } from 'helpers/authorization/authorization';
 import { observer } from 'mobx-react';
@@ -19,21 +18,6 @@ interface AttachIncidentFormProps {
   onUpdate: () => void;
   onHide: () => void;
 }
-
-interface GroupedAlertNumberProps {
-  value: ApiSchemas['AlertGroup']['pk'];
-}
-
-const GroupedAlertNumber = observer(({ value }: GroupedAlertNumberProps) => {
-  const { alertGroupStore } = useStore();
-  const alert = alertGroupStore.alerts.get(value);
-
-  return (
-    <div>
-      #{alert?.inside_organization_number} {alert?.render_for_web?.title}
-    </div>
-  );
-});
 
 export const AttachIncidentForm = observer(({ id, onUpdate, onHide }: AttachIncidentFormProps) => {
   const store = useStore();
@@ -91,7 +75,9 @@ export const AttachIncidentForm = observer(({ id, onUpdate, onHide }: AttachInci
             value={selected}
             onChange={getChangeHandler}
             getDescription={(item: ApiSchemas['AlertGroup']) => moment(item.started_at).format('MMM DD, YYYY hh:mm')}
-            getOptionLabel={(item: SelectableValue) => <GroupedAlertNumber value={item.value} />}
+            getOptionLabelText={(item: ApiSchemas['AlertGroup']) =>
+              `#${item.inside_organization_number} ${item.render_for_web?.title ?? ''}`
+            }
           />
         </WithPermissionControlTooltip>
       </Field>

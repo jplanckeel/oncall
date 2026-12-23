@@ -1,12 +1,11 @@
 import React, { useCallback } from 'react';
 
 import { css } from '@emotion/css';
-import { SelectableValue } from '@grafana/data';
-import { Button, Drawer, Field, Select, Stack, useStyles2 } from '@grafana/ui';
+import { Button, Combobox, Drawer, Field, Stack, useStyles2 } from '@grafana/ui';
 import { UserActions } from 'helpers/authorization/authorization';
+import { emojifyText } from 'helpers/emoji';
 import { openNotification, showApiError } from 'helpers/helpers';
 import { observer } from 'mobx-react';
-import Emoji from 'react-emoji-render';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
 import { getUtilStyles } from 'styles/utils.styles';
 
@@ -69,7 +68,7 @@ export const MaintenanceForm = observer((props: MaintenanceFormProps) => {
   const utils = useStyles2(getUtilStyles);
 
   return (
-    <Drawer width="640px" scrollableContent title="Start Maintenance Mode" onClose={onHide} closeOnMaskClick={false}>
+    <Drawer size="md" scrollableContent title="Start Maintenance Mode" onClose={onHide} closeOnMaskClick={false}>
       <div className={styles.content} data-testid="maintenance-mode-drawer">
         <Stack direction="column">
           Start maintenance mode when performing scheduled maintenance or updates on the infrastructure, which may
@@ -94,7 +93,7 @@ export const MaintenanceForm = observer((props: MaintenanceFormProps) => {
                       getSearchResult={() => AlertReceiveChannelHelper.getSearchResult(alertReceiveChannelStore)}
                       displayField="verbal_name"
                       valueField="id"
-                      getOptionLabel={(item: SelectableValue) => <Emoji text={item?.label || ''} />}
+                      getOptionLabelText={(item) => emojifyText(item.verbal_name)}
                       value={field.value}
                       onChange={(value) => {
                         field.onChange(value);
@@ -114,10 +113,10 @@ export const MaintenanceForm = observer((props: MaintenanceFormProps) => {
                     invalid={!!errors.mode}
                     error={errors.mode?.message}
                   >
-                    <Select
+                    <Combobox<MaintenanceMode>
                       placeholder="Choose mode"
                       value={field.value}
-                      menuShouldPortal
+                      invalid={!!errors.mode}
                       options={[
                         {
                           value: MaintenanceMode.Debug,
@@ -128,7 +127,7 @@ export const MaintenanceForm = observer((props: MaintenanceFormProps) => {
                           label: 'Maintenance (collect everything in one alert group)',
                         },
                       ]}
-                      onChange={(option: SelectableValue) => {
+                      onChange={(option) => {
                         field.onChange(option.value);
                       }}
                     />
@@ -146,10 +145,10 @@ export const MaintenanceForm = observer((props: MaintenanceFormProps) => {
                     invalid={!!errors.duration}
                     error={errors.duration?.message}
                   >
-                    <Select
+                    <Combobox<number>
                       placeholder="Choose duration"
                       value={field.value}
-                      menuShouldPortal
+                      invalid={!!errors.duration}
                       options={[
                         {
                           value: 3600,
@@ -172,7 +171,7 @@ export const MaintenanceForm = observer((props: MaintenanceFormProps) => {
                           label: '24 hours',
                         },
                       ]}
-                      onChange={(option: SelectableValue) => {
+                      onChange={(option) => {
                         field.onChange(option.value);
                       }}
                     />

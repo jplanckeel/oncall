@@ -19,7 +19,7 @@ export const getTooltipBadgeStyles = (theme: GrafanaTheme2) => {
       font-size: 12px;
       line-height: 16px;
       padding: 3px 4px;
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.sm};
       display: inline-block;
 
       &--padding {

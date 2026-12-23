@@ -61,7 +61,7 @@ export const getStyles = (theme: GrafanaTheme2) => ({
     display: 'flex',
     flexDirection: 'column',
     width: '225px',
-    borderRadius: '2px',
+    borderRadius: theme.shape.radius.default,
   }),
   menuItem: css({
     padding: '8px',

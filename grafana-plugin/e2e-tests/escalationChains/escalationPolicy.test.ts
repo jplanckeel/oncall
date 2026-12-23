@@ -11,7 +11,7 @@ test('escalation policy does not go back to "Default" after adding users to noti
 
   // reload and check if important is still selected
   await page.reload();
-  await expect(page.getByText('Important')).toBeVisible();
+  await expect(page.getByTestId('escalation-step-importance')).toHaveValue('Important');
 });
 
 test('from_time and to_time for "Continue escalation if current UTC time is in range" escalation step type can be properly updated', async ({

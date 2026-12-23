@@ -4,7 +4,6 @@ import { css } from '@emotion/css';
 import { GrafanaTheme2 } from '@grafana/data';
 import { useStyles2 } from '@grafana/ui';
 import dayjs from 'dayjs';
-import { Colors } from 'styles/utils.styles';
 
 import NonExistentUserName from 'components/NonExistentUserName/NonExistentUserName';
 import { Text } from 'components/Text/Text';
@@ -68,7 +67,7 @@ export const UserItem = ({ pk, shiftColor, shiftStart, shiftEnd }: UserItemProps
 const getStyles = (theme: GrafanaTheme2) => {
   return {
     gray: css`
-      color: ${Colors.ALWAYS_GREY};
+      color: ${theme.colors.text.secondary};
     `,
 
     ...getRotationFormStyles(theme),

@@ -128,13 +128,12 @@ const getStyles = (theme: GrafanaTheme2) => {
       width: 60px;
       height: 60px;
       background: ${theme.colors.background.secondary};
-      border-radius: 50%;
+      border-radius: ${theme.shape.radius.circle};
       text-align: center;
       line-height: 55px;
 
       &--active {
-        // this color doesn't seem to have any mapping
-        border: 2px solid #ffb375;
+        border: 2px solid ${theme.colors.warning.border};
       }
     `,
 
@@ -142,7 +141,7 @@ const getStyles = (theme: GrafanaTheme2) => {
       margin-top: 20px;
 
       svg {
-        fill: #ccccdc;
+        fill: ${theme.colors.text.primary};
         ${theme.isDark ? 'fill-opacity: 0.15' : ''};
       }
     `,

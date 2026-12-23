@@ -13,6 +13,7 @@ import {
   Stack,
   Themeable2,
   withTheme2,
+  useStyles2,
 } from '@grafana/ui';
 import { UserActions } from 'helpers/authorization/authorization';
 import { StackSize, DOCS_SLACK_SETUP, getPluginId } from 'helpers/consts';
@@ -120,7 +121,7 @@ class _SlackSettings extends Component<SlackProps, SlackState> {
     } = store;
 
     const isUnifiedSlackInstalled = !currentOrganization.slack_team_identity.needs_reinstall;
-    const styles = getSlackSettingsStyles();
+    const styles = getSlackSettingsStyles(this.props.theme);
 
     const uninstallSlackButton = (
       <WithPermissionControlTooltip userAction={UserActions.ChatOpsUpdateSettings}>
@@ -294,7 +295,7 @@ class _SlackSettings extends Component<SlackProps, SlackState> {
     const { showENVVariablesButton } = this.state;
     const isLiveSettingAvailable = store.hasFeature(AppFeature.LiveSettings) && showENVVariablesButton;
     const isUnifiedSlackEnabled = store.hasFeature(AppFeature.UnifiedSlack);
-    const styles = getSlackSettingsStyles();
+    const styles = getSlackSettingsStyles(this.props.theme);
 
     return (
       <Stack gap={4} direction="column">
@@ -353,7 +354,7 @@ const UpgradeToUnifiedSlackBanner = observer(() => {
     slackStore: { installSlackIntegration },
   } = useStore();
   const { modalProps, openModal } = useConfirmModal();
-  const styles = getSlackSettingsStyles();
+  const styles = useStyles2(getSlackSettingsStyles);
 
   const SLACK_MIGRATION_DOCS =
     'https://grafana.com/docs/grafana-cloud/alerting-and-irm/oncall/configure/integrations/references/slack/#migrate-to-the-grafana-irm-slack-integration';
@@ -375,7 +376,7 @@ const UpgradeToUnifiedSlackBanner = observer(() => {
             openModal({
               confirmText: 'Migrate',
               onConfirm: installSlackIntegration,
-              confirmButtonVariant: 'primary',
+              confirmVariant: 'primary',
               title: `Migrate to Grafana IRM Slack integration`,
               description: (
                 <div>
@@ -407,7 +408,6 @@ const UpgradeToUnifiedSlackBanner = observer(() => {
                   </a>
                 </div>
               ),
-              confirmVariant: 'secondary',
             })
           }
         >

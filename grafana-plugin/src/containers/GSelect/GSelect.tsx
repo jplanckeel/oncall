@@ -1,11 +1,15 @@
-import React, { ReactElement, useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { cx, css } from '@emotion/css';
-import { SelectableValue } from '@grafana/data';
-import { AsyncMultiSelect, AsyncSelect, useStyles2 } from '@grafana/ui';
-import { useDebouncedCallback } from 'helpers/hooks';
+import { IconName } from '@grafana/data';
+import { Combobox, ComboboxOption, MultiCombobox, useStyles2 } from '@grafana/ui';
 import { get, isNil } from 'lodash-es';
 import { observer } from 'mobx-react';
+
+// Combobox `width` is a multiple of theme.spacing (8px): 25 => 200px, matching the historical min-width
+const AUTO_WIDTH_MIN_WIDTH = 25;
+
+type ComboboxSizeProps = { width: 'auto'; minWidth: number } | { width?: number; minWidth?: never };
 
 interface GSelectProps<Item> {
   items: {
@@ -17,10 +21,9 @@ interface GSelectProps<Item> {
   placeholder?: string;
   isLoading?: boolean;
   value?: string | string[] | null;
-  defaultValue?: string | string[] | null;
-  onChange: (value: string, item: any) => void;
+  // receives a string (or null when cleared) in single mode, a string[] when isMulti
+  onChange: (value: string | string[] | null, item: any) => void;
   autoFocus?: boolean;
-  defaultOpen?: boolean;
   disabled?: boolean;
   className?: string;
   displayField?: string;
@@ -31,13 +34,14 @@ interface GSelectProps<Item> {
   showError?: boolean;
   nullItemName?: string;
   filterOptions?: (id: any) => boolean;
-  dropdownRender?: (menu: ReactElement) => ReactElement;
-  getOptionLabel?: <T>(item: SelectableValue<T>) => React.ReactNode;
-  getDescription?: (item: any) => React.ReactNode;
+  /**
+   * Plain-text label of an option (defaults to the `displayField` of the item).
+   */
+  getOptionLabelText?: (item: Item) => string;
+  getDescription?: (item: Item) => string;
   parseDisplayName?: (label: string) => string;
-  openMenuOnFocus?: boolean;
   width?: number | 'auto';
-  icon?: string;
+  icon?: IconName;
   dataTestId?: string;
 }
 
@@ -46,94 +50,114 @@ export const GSelect = observer(<Item,>(props: GSelectProps<Item>) => {
     autoFocus,
     allowClear = false,
     isLoading,
-    defaultOpen,
-    placeholder,
+    placeholder = 'Choose',
     className,
     value,
-    defaultValue,
     onChange,
     disabled,
     showError,
     displayField = 'display_name',
     valueField = 'id',
     isMulti = false,
-    getOptionLabel,
     showWarningIfEmptyValue = false,
-    getDescription,
-    filterOptions,
     width = null,
     icon = null,
     items: propItems,
-    fetchItemsFn,
     fetchItemFn,
-    getSearchResult,
-    parseDisplayName,
     dataTestId = null,
   } = props;
 
   const styles = useStyles2(getGSelectStyles);
 
-  const onChangeCallback = useCallback(
-    (option) => {
-      if (isMulti) {
-        const values = option.map((option: SelectableValue) => option.value);
-        const items = option.map((option: SelectableValue) => propItems[option.value]);
+  // Keep the latest props in a ref so that the async options loader passed to Combobox keeps a stable identity
+  // (Combobox debounces through it, a new function on every render would reset the debounce)
+  const latestPropsRef = useRef(props);
+  latestPropsRef.current = props;
 
-        onChange(values, items);
+  const getItemLabel = (item: Item): string => {
+    const { getOptionLabelText } = latestPropsRef.current;
+    if (getOptionLabelText) {
+      return getOptionLabelText(item);
+    }
+    const label = get(item, displayField);
+    return isNil(label) ? '' : String(label);
+  };
+
+  const toOption = (item: Item): ComboboxOption<string> => {
+    const { getDescription } = latestPropsRef.current;
+    return {
+      value: get(item, valueField),
+      label: getItemLabel(item),
+      description: getDescription ? getDescription(item) : undefined,
+    };
+  };
+
+  const searchItems = async (query: string): Promise<Item[]> => {
+    const { fetchItemsFn, getSearchResult, filterOptions } = latestPropsRef.current;
+
+    await fetchItemsFn(query);
+
+    const searchResult = getSearchResult(query);
+    let items = Array.isArray(searchResult) ? searchResult : searchResult?.results || [];
+    if (filterOptions) {
+      items = items.filter((item) => filterOptions(get(item, valueField)));
+    }
+    return items;
+  };
+
+  const loadComboboxOptions = useCallback(
+    async (query: string): Promise<Array<ComboboxOption<string>>> => (await searchItems(query)).map(toOption),
+    [displayField, valueField]
+  );
+
+  const onSingleChange = useCallback(
+    (option: ComboboxOption<string> | null) => {
+      if (option) {
+        onChange(option.value, propItems[option.value]);
       } else {
-        if (option) {
-          const id = option.value;
-          const item = propItems[id];
-          onChange(id, item);
-        } else {
-          onChange(null, null);
-        }
+        onChange(null, null);
       }
     },
     [propItems, onChange]
   );
 
-  const loadOptions = useDebouncedCallback(async (query: string, cb) => {
-    await fetchItemsFn(query);
+  const onMultiChange = useCallback(
+    (options: Array<ComboboxOption<string>>) => {
+      onChange(
+        options.map(({ value }) => value),
+        options.map(({ value }) => propItems[value])
+      );
+    },
+    [propItems, onChange]
+  );
 
-    const searchResult = getSearchResult(query);
-    // TODO: we need to unify interface of search results to get rid of ts-ignore
-    // @ts-ignore
-    let items = Array.isArray(searchResult.results) ? searchResult.results : searchResult;
-    if (filterOptions) {
-      items = items.filter((opt: any) => filterOptions(opt[valueField]));
+  // Combobox only needs value + label for the selected item(s). The objects are memoized on their content so that
+  // MobX re-renders don't hand Combobox a new selected item on every render (it would reset the typed search).
+  const singleValueLabel = (() => {
+    if (isMulti || isNil(value) || !propItems[value as string]) {
+      return '';
     }
-    const options = items.map((item: any) => ({
-      value: item[valueField],
-      label: get(item, displayField),
-      imgUrl: item.avatar_url,
-      description: getDescription && getDescription(item),
-    }));
-    cb(options);
-  }, 250);
+    const label = getItemLabel(propItems[value as string]) || 'hidden';
+    return props.parseDisplayName ? props.parseDisplayName(label) : label;
+  })();
 
-  const getValues = () => {
-    if (isMulti) {
-      return (value ? (value as string[]) : [])
-        .filter((id) => id in propItems)
-        .map((id: string) => ({
-          value: id,
-          label: get(propItems[id], displayField),
-          description: getDescription && getDescription(propItems[id]),
-        }));
-    } else if (propItems[value as string]) {
-      const label = get(propItems[value as string], displayField)
-        ? get(propItems[value as string], displayField)
-        : 'hidden';
+  const singleValue = useMemo<ComboboxOption<string> | null>(
+    () => (isMulti || isNil(value) || value === '' ? null : { value: value as string, label: singleValueLabel }),
+    [isMulti, value, singleValueLabel]
+  );
 
-      return {
-        value,
-        label: parseDisplayName ? parseDisplayName(label) : label,
-        description: getDescription && getDescription(propItems[value as string]),
-      };
-    }
-    return value;
-  };
+  const multiValueKey = isMulti
+    ? JSON.stringify(
+        ((value as string[]) || [])
+          .filter((id) => id in propItems)
+          .map((id) => [id, getItemLabel(propItems[id])])
+      )
+    : '';
+
+  const multiValue = useMemo<Array<ComboboxOption<string>>>(
+    () => (multiValueKey ? JSON.parse(multiValueKey).map(([id, label]: [string, string]) => ({ value: id, label })) : []),
+    [multiValueKey]
+  );
 
   useEffect(() => {
     const values = isMulti ? value : [value];
@@ -147,32 +171,57 @@ export const GSelect = observer(<Item,>(props: GSelectProps<Item>) => {
     });
   }, [value]);
 
-  const Tag = isMulti ? AsyncMultiSelect : AsyncSelect;
+  const invalid = showError || (showWarningIfEmptyValue && !value);
+  const sizeProps: ComboboxSizeProps =
+    width === 'auto' ? { width: 'auto', minWidth: AUTO_WIDTH_MIN_WIDTH } : { width: width ?? undefined };
 
   return (
     <div className={cx(styles.root, className)} data-testid={dataTestId}>
-      <Tag
-        autoFocus={autoFocus}
-        isSearchable
-        isClearable={allowClear}
-        placeholder={placeholder}
-        openMenuOnFocus={defaultOpen}
-        disabled={disabled}
-        menuShouldPortal
-        onChange={onChangeCallback}
-        defaultOptions={!disabled}
-        loadOptions={loadOptions}
-        isLoading={isLoading}
-        // @ts-ignore
-        value={getValues()}
-        defaultValue={defaultValue}
-        loadingMessage={`Loading...`}
-        noOptionsMessage={`Not found`}
-        getOptionLabel={getOptionLabel}
-        invalid={showError || (showWarningIfEmptyValue && !value)}
-        width={width}
-        icon={icon}
-      />
+      {isMulti ? (
+        <MultiCombobox<string>
+          {...sizeProps}
+          autoFocus={autoFocus}
+          isClearable={allowClear}
+          placeholder={placeholder}
+          disabled={disabled}
+          loading={isLoading}
+          options={loadComboboxOptions}
+          value={multiValue}
+          onChange={onMultiChange}
+          noOptionsMessage="Not found"
+          invalid={invalid}
+          prefixIcon={icon ?? undefined}
+        />
+      ) : allowClear ? (
+        <Combobox<string>
+          {...sizeProps}
+          autoFocus={autoFocus}
+          isClearable
+          placeholder={placeholder}
+          disabled={disabled}
+          loading={isLoading}
+          options={loadComboboxOptions}
+          value={singleValue}
+          onChange={onSingleChange}
+          noOptionsMessage="Not found"
+          invalid={invalid}
+          prefixIcon={icon ?? undefined}
+        />
+      ) : (
+        <Combobox<string>
+          {...sizeProps}
+          autoFocus={autoFocus}
+          placeholder={placeholder}
+          disabled={disabled}
+          loading={isLoading}
+          options={loadComboboxOptions}
+          value={singleValue}
+          onChange={onSingleChange}
+          noOptionsMessage="Not found"
+          invalid={invalid}
+          prefixIcon={icon ?? undefined}
+        />
+      )}
     </div>
   );
 });

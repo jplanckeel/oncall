@@ -4,7 +4,7 @@ import { GrafanaTheme2 } from '@grafana/data';
 export const getConnectorsStyles = (theme: GrafanaTheme2) => {
   return {
     root: css`
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
       background: ${theme.colors.background.secondary};
       padding: 2px 2px 2px 12px;
       flex-wrap: wrap;
@@ -33,7 +33,7 @@ export const getConnectorsStyles = (theme: GrafanaTheme2) => {
 
     icalLink: css`
       display: block;
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
       border: 1px solid ${theme.colors.border.weak};
       padding: 4px;
       background-color: ${theme.colors.background.secondary};

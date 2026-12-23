@@ -69,7 +69,7 @@ export const ManualAlertGroup: FC<ManualAlertGroupProps> = observer(({ onCreate,
   const styles = useStyles2(getStyles);
 
   return (
-    <Drawer scrollableContent title="New escalation" onClose={onHideDrawer} closeOnMaskClick={false} width="70%">
+    <Drawer scrollableContent title="New escalation" onClose={onHideDrawer} closeOnMaskClick={false} size="lg">
       <Stack direction="column">
         <FormProvider {...formMethods}>
           <form id="Manual Alert Group" onSubmit={handleSubmit(onSubmit)} className={utilStyles.width100}>

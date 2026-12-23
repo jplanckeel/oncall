@@ -67,7 +67,7 @@ const getStyles = (theme: GrafanaTheme2) => {
       background: ${theme.colors.background.primary};
       border: 1px solid ${theme.colors.border.weak};
       box-shadow: ${theme.shadows.z3};
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
       z-index: 10;
     `,
   };

@@ -2,7 +2,7 @@ import React from 'react';
 
 import { css, cx } from '@emotion/css';
 import { GrafanaTheme2, SelectableValue } from '@grafana/data';
-import { Button, IconButton, Select, withTheme2 } from '@grafana/ui';
+import { Button, Combobox, ComboboxOption, IconButton, withTheme2 } from '@grafana/ui';
 import { UserAction } from 'helpers/authorization/authorization';
 import { openWarningNotification } from 'helpers/helpers';
 import { isNumber } from 'lodash';
@@ -20,8 +20,13 @@ import { SelectOption } from 'state/types';
 
 
 import { DragHandle } from './DragHandle';
-import { POLICY_DURATION_LIST_MINUTES, POLICY_DURATION_LIST_SECONDS } from './Policy.consts';
+import { POLICY_DURATION_LIST_MINUTES } from './Policy.consts';
 import { PolicyNote } from './PolicyNote';
+
+// Combobox options for the wait delay presets (in minutes). Typed values may also be custom strings (createCustomValue).
+const WAIT_DELAY_OPTIONS_MINUTES: Array<ComboboxOption<number | string>> = POLICY_DURATION_LIST_MINUTES.map(
+  ({ value, label }) => ({ value: Number(value), label: String(label) })
+);
 
 export interface NotificationPolicyProps {
   theme: GrafanaTheme2;
@@ -63,15 +68,20 @@ export class _NotificationPolicy extends React.Component<NotificationPolicyProps
               <DragHandle />
             </WithPermissionControlTooltip>
           )}
-          <WithPermissionControlTooltip userAction={userAction}>
-            <Select
-              className={cx(styles.select, styles.control)}
-              onChange={this._getOnChangeHandler('step')}
-              value={step}
-              options={notificationChoices.map((option: any) => ({ label: option.display_name, value: option.value }))}
-              disabled={isDisabled}
-            />
-          </WithPermissionControlTooltip>
+          <div className={styles.control}>
+            <WithPermissionControlTooltip userAction={userAction}>
+              <Combobox<number | string>
+                width={25}
+                onChange={this._getOnChangeHandler('step')}
+                value={step}
+                options={notificationChoices.map((option: SelectOption) => ({
+                  label: option.display_name,
+                  value: option.value,
+                }))}
+                disabled={isDisabled}
+              />
+            </WithPermissionControlTooltip>
+          </div>
           {this._renderControls(isDisabled)}
           <WithPermissionControlTooltip userAction={userAction}>
             <IconButton
@@ -180,49 +190,53 @@ export class _NotificationPolicy extends React.Component<NotificationPolicyProps
 
     const styles = getStyles(theme);
 
-    const optionsList = [...POLICY_DURATION_LIST_MINUTES];
-
     const waitDelayInSeconds = parseFloat(wait_delay);
     const waitDelayInMinutes = waitDelayInSeconds / 60;
-
-    const optionValue = POLICY_DURATION_LIST_SECONDS.find((delay) => delay.duration === waitDelayInMinutes) || {
-      value: waitDelayInMinutes,
-      label: waitDelayInMinutes,
-    };
 
     return (
       <WithPermissionControlTooltip userAction={userAction}>
         <div className={styles.container}>
-          <Select
-            key="wait-delay"
-            className={cx(styles.delay, styles.control)}
-            value={wait_delay ? optionValue : undefined}
-            disabled={disabled}
-            onChange={(option: SelectableValue) => this._getOnChangeHandler('wait_delay')({ value: option.value * 60 })}
-            options={optionsList}
-            allowCustomValue
-            onCreateOption={(option: string) => {
-              if (!isNumber(+option)) {
-                return;
-              }
-
-              const num = parseFloat(option);
-
-              if (!Number.isInteger(+option)) {
-                return openWarningNotification('Given number must be an integer');
-              }
-
-              if (num < 1 || num > 24 * 60) {
-                return openWarningNotification('Given number must be in the range of 1 minute and 24 hours');
-              }
-
-              this._getOnChangeHandler('wait_delay')({ value: num * 60 });
-            }}
-          />
+          <div className={styles.control}>
+            <Combobox<number | string>
+              key="wait-delay"
+              width={12}
+              // a value missing from the presets is displayed as-is by Combobox
+              value={wait_delay ? waitDelayInMinutes : null}
+              disabled={disabled}
+              onChange={(option) => {
+                if (typeof option.value === 'string') {
+                  // custom typed value
+                  this._onCreateWaitDelay(option.value);
+                } else {
+                  this._getOnChangeHandler('wait_delay')({ value: option.value * 60 });
+                }
+              }}
+              options={WAIT_DELAY_OPTIONS_MINUTES}
+              createCustomValue
+            />
+          </div>
           minute(s)
         </div>
       </WithPermissionControlTooltip>
     );
+  }
+
+  private _onCreateWaitDelay(option: string) {
+    if (!isNumber(+option)) {
+      return;
+    }
+
+    const num = parseFloat(option);
+
+    if (!Number.isInteger(+option)) {
+      return openWarningNotification('Given number must be an integer');
+    }
+
+    if (num < 1 || num > 24 * 60) {
+      return openWarningNotification('Given number must be in the range of 1 minute and 24 hours');
+    }
+
+    this._getOnChangeHandler('wait_delay')({ value: num * 60 });
   }
 
   private _renderNotifyBy(disabled: boolean) {
@@ -232,21 +246,22 @@ export class _NotificationPolicy extends React.Component<NotificationPolicyProps
     const styles = getStyles(theme);
 
     return (
-      <WithPermissionControlTooltip userAction={userAction}>
-        <Select
-          key="notify_by"
-          placeholder="Notify by"
-          className={cx(styles.select, styles.control)}
-          // @ts-ignore
-          value={notify_by}
-          disabled={disabled}
-          onChange={this._getOnChangeHandler('notify_by')}
-          options={notifyByOptions.map((notifyByOption: SelectOption) => ({
-            label: notifyByOption.display_name,
-            value: notifyByOption.value,
-          }))}
-        />
-      </WithPermissionControlTooltip>
+      <div className={styles.control}>
+        <WithPermissionControlTooltip userAction={userAction}>
+          <Combobox<number | string>
+            key="notify_by"
+            placeholder="Notify by"
+            width={25}
+            value={notify_by}
+            disabled={disabled}
+            onChange={this._getOnChangeHandler('notify_by')}
+            options={notifyByOptions.map((notifyByOption: SelectOption) => ({
+              label: notifyByOption.display_name,
+              value: notifyByOption.value,
+            }))}
+          />
+        </WithPermissionControlTooltip>
+      </div>
     );
   }
 
@@ -315,15 +330,6 @@ const getStyles = (_theme: GrafanaTheme2) => {
     control: css`
       margin-right: 10px;
       flex-shrink: 0;
-    `,
-
-    select: css`
-      width: 200px !important;
-      flex-shrink: 0;
-    `,
-
-    delay: css`
-      width: 100px !important;
     `,
 
     container: css`

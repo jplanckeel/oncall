@@ -204,7 +204,7 @@ class _IntegrationPage extends React.Component<IntegrationProps, IntegrationStat
           <div>
             {isTemplateSettingsOpen && (
               <Drawer
-                width="75%"
+                size="lg"
                 scrollableContent
                 title="Template Settings"
                 subtitle="Set templates to interpret monitoring alerts and minimize noise. Group alerts, enable auto-resolution, customize visualizations and notifications by extracting data from alerts."

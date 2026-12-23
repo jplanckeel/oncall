@@ -4,11 +4,12 @@ import { cx } from '@emotion/css';
 import {
   Alert,
   Button,
+  Combobox,
+  ComboboxOption,
   Field,
   Icon,
   IconButton,
   InlineSwitch,
-  Select,
   Switch,
   Tooltip,
   Stack,
@@ -337,7 +338,8 @@ export const RotationForm = observer((props: RotationFormProps) => {
     [isLimitShiftEnabled, isMaskedByWeekdays, recurrenceNum, shiftStart]
   );
 
-  const handleRepeatEveryValueChange = (option) => {
+  // option.value is a string when the user typed a custom value (createCustomValue)
+  const handleRepeatEveryValueChange = (option: ComboboxOption<number | string>) => {
     const value = Math.floor(Number(option.value));
     if (isNaN(value) || value < 1) {
       return;
@@ -674,13 +676,12 @@ export const RotationForm = observer((props: RotationFormProps) => {
                       </Stack>
                     }
                   >
-                    <Select
-                      maxMenuHeight={120}
+                    <Combobox<number | string>
                       value={recurrenceNum}
                       options={getRepeatShiftsEveryOptions(recurrencePeriod)}
                       onChange={handleRepeatEveryValueChange}
                       disabled={disabled}
-                      allowCustomValue
+                      createCustomValue
                     />
                   </Field>
                   <Field label="">

@@ -1,6 +1,5 @@
 import { css } from '@emotion/css';
 import { GrafanaTheme2 } from '@grafana/data';
-import { Colors } from 'styles/utils.styles';
 
 export const getIntegrationStyles = (theme: GrafanaTheme2) => {
   return {
@@ -30,7 +29,7 @@ export const getIntegrationStyles = (theme: GrafanaTheme2) => {
       flex-direction: row;
 
       &:hover {
-        background: ${theme.isDark ? Colors.GRAY_9 : Colors.HOVER};
+        background: ${theme.colors.action.hover};
       }
     `,
     integrationDescriptionAlert: css`
@@ -166,7 +165,7 @@ export const getIntegrationStyles = (theme: GrafanaTheme2) => {
       padding: 12px;
       margin-bottom: 24px;
       border: 1px solid ${theme.colors.border.weak};
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
     `,
 
     contactPointsConnectToggler: css`
@@ -204,7 +203,7 @@ export const getIntegrationStyles = (theme: GrafanaTheme2) => {
       display: flex;
       flex-direction: column;
       width: 200px;
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
     `,
 
     integrationDescription: css`

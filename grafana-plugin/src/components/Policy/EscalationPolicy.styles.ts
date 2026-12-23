@@ -7,7 +7,7 @@ export const getEscalationPolicyStyles = (theme: GrafanaTheme2) => {
       display: flex;
       justify-content: flex-start;
       align-items: center;
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
       background: ${theme.colors.background.secondary};
       padding: 2px 2px 2px 12px;
       flex-wrap: wrap;

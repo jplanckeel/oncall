@@ -37,11 +37,7 @@ test.describe("updating an integration's heartbeat interval works", async () => 
 
     await _openHeartbeatSettingsForm(page);
 
-    const heartbeatIntervalValue = await heartbeatSettingsForm
-      .locator('div[class*="grafana-select-value-container"] > div[class*="-singleValue"]')
-      .textContent();
-
-    expect(heartbeatIntervalValue).toEqual(value);
+    await expect(heartbeatSettingsForm.getByRole('combobox').first()).toHaveValue(value);
   });
 
   test('send heartbeat', async ({ adminRolePage: { page } }) => {

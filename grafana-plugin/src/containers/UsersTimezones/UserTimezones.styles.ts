@@ -8,7 +8,7 @@ export const getUserTimezonesStyles = (theme: GrafanaTheme2) => {
       display: flex;
       flex-direction: column;
       background: ${theme.colors.background.secondary};
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
       position: relative;
     `,
 
@@ -41,7 +41,7 @@ export const getUserTimezonesStyles = (theme: GrafanaTheme2) => {
       font-weight: 400;
       font-size: 19px;
       line-height: 24px;
-      color: rgba(204, 204, 220, 0.65);
+      color: ${theme.colors.text.secondary};
       margin-top: 16px;
     `,
 
@@ -80,11 +80,11 @@ export const getUserTimezonesStyles = (theme: GrafanaTheme2) => {
       position: absolute;
       top: 0;
       transition: opacity 200ms ease, left 200ms ease;
-      border-radius: 50%;
+      border-radius: ${theme.shape.radius.circle};
     `,
 
     isOncallIcon: css`
-      color: ${theme.isDark ? '#181b1f' : '#fff'};
+      color: ${theme.colors.background.primary};
       position: absolute;
       left: -1px;
       bottom: -1px;
@@ -96,9 +96,9 @@ export const getUserTimezonesStyles = (theme: GrafanaTheme2) => {
       bottom: 0;
       font-size: 12px;
       line-height: 16px;
-      background: #454952;
-      color: #ccccdc;
-      border-radius: 8px;
+      background: ${theme.colors.background.secondary};
+      color: ${theme.colors.text.primary};
+      border-radius: ${theme.shape.radius.lg};
       text-align: center;
       transition: opacity 200ms ease, left 200ms ease;
       pointer-events: none;
@@ -120,7 +120,7 @@ export const getUserTimezonesStyles = (theme: GrafanaTheme2) => {
       display: flex;
       font-weight: 400;
       line-height: 20px;
-      color: rgba(204, 204, 220, 0.65);
+      color: ${theme.colors.text.secondary};
       width: 100%;
     `,
 

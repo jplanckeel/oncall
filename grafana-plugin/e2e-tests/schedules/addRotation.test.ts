@@ -26,7 +26,7 @@ test('Fills in Rotation time and  reacts to timezone change', async ({ adminRole
 
   await page.getByRole('dialog').click(); // clear focus
 
-  await page.getByTestId('timezone-select').locator('svg').click();
+  await page.getByTestId('timezone-select').getByRole('combobox').click();
   await page.getByText('GMT', { exact: true }).click();
 
   // expect times to go back by -3

@@ -14,7 +14,6 @@ import { PropsWithRouter, withRouter } from 'helpers/hoc';
 import { debounce } from 'lodash-es';
 import { observer } from 'mobx-react';
 import { LegacyNavHeading } from 'navbar/LegacyNavHeading';
-import { Colors } from 'styles/utils.styles';
 
 import { Avatar } from 'components/Avatar/Avatar';
 import { GTable } from 'components/GTable/GTable';
@@ -467,7 +466,7 @@ class Users extends React.Component<UsersProps, UsersState> {
 const getStyles = (theme: GrafanaTheme2) => {
   return {
     highlightedRow: css`
-      background: ${theme.isLight ? Colors.GRAY_9 : Colors.CYAN_1};
+      background: ${theme.colors.action.selected};
     `,
   };
 };

@@ -76,7 +76,7 @@ const getStyles = (theme: GrafanaTheme2) => {
           top: 12px;
           bottom: 12px;
           width: 4px;
-          background-image: linear-gradient(270deg, #f55f3e 0%, #f83 100%);
+          background-image: ${theme.colors.gradients.brandVertical};
         }
       }
     `,

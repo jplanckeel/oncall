@@ -189,7 +189,7 @@ const getStyles = (theme: GrafanaTheme2) => {
     `,
 
     instructionsLink: css`
-      color: ${theme.colors.primary.text};
+      color: ${theme.colors.text.link};
     `,
   };
 };

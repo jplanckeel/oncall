@@ -1,10 +1,9 @@
 import React from 'react';
 
-import { SelectableValue } from '@grafana/data';
-import { Button, Field, Input, RadioButtonList, Select, Switch, useStyles2 } from '@grafana/ui';
+import { Button, Combobox, Field, Input, RadioButtonList, Switch, useStyles2 } from '@grafana/ui';
 import { generateAssignToTeamInputDescription } from 'helpers/consts';
+import { emojifyText } from 'helpers/emoji';
 import { observer } from 'mobx-react';
-import Emoji from 'react-emoji-render';
 import { Controller, useFormContext } from 'react-hook-form';
 
 import { MonacoEditor } from 'components/MonacoEditor/MonacoEditor';
@@ -128,11 +127,11 @@ export const OutgoingWebhookFormFields: React.FC<OutgoingWebhookFormFieldsProps>
               invalid={!!errors.trigger_type}
               error={errors.trigger_type?.message}
             >
-              <Select
+              <Combobox<string>
                 data-testid="triggerType-selector"
                 placeholder="Choose (Required)"
                 value={field.value}
-                menuShouldPortal
+                invalid={!!errors.trigger_type}
                 options={WEBHOOK_TRIGGGER_TYPE_OPTIONS}
                 onChange={({ value }) => field.onChange(value)}
               />
@@ -145,10 +144,10 @@ export const OutgoingWebhookFormFields: React.FC<OutgoingWebhookFormFieldsProps>
           rules={{ required: 'HTTP Method is required' }}
           render={({ field }) => (
             <Field label="HTTP Method" invalid={!!errors.http_method} error={errors.http_method?.message}>
-              <Select
+              <Combobox<string>
                 placeholder="Choose (Required)"
                 value={field.value}
-                menuShouldPortal
+                invalid={!!errors.http_method}
                 options={HTTP_METHOD_OPTIONS}
                 onChange={({ value }) => field.onChange(value)}
               />
@@ -174,7 +173,7 @@ export const OutgoingWebhookFormFields: React.FC<OutgoingWebhookFormFieldsProps>
                 getSearchResult={() => AlertReceiveChannelHelper.getSearchResult(alertReceiveChannelStore)}
                 displayField="verbal_name"
                 valueField="id"
-                getOptionLabel={(item: SelectableValue) => <Emoji text={item?.label || ''} />}
+                getOptionLabelText={(item) => emojifyText(item.verbal_name)}
                 value={field.value}
                 onChange={field.onChange}
               />

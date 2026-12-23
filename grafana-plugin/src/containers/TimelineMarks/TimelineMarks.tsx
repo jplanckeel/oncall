@@ -1,7 +1,7 @@
 import React, { FC, useMemo } from 'react';
 
 import { cx } from '@emotion/css';
-import { useStyles2 } from '@grafana/ui';
+import { useStyles2, useTheme2 } from '@grafana/ui';
 import dayjs from 'dayjs';
 import { observer } from 'mobx-react';
 
@@ -27,6 +27,7 @@ export const TimelineMarks: FC<TimelineMarksProps> = observer((props) => {
   const { debug, startDate: propsStartDate, withBorderBottom = false, scheduleView: propsScheduleView } = props;
 
   const styles = useStyles2(getTimelineMarksStyles);
+  const theme = useTheme2();
 
   const startDate = propsStartDate || calendarStartDate;
   const scheduleView = propsScheduleView || storeScheduleView;
@@ -57,7 +58,7 @@ export const TimelineMarks: FC<TimelineMarksProps> = observer((props) => {
       cuts.push({});
     }
     return cuts;
-  }, [days]);
+  }, [days, theme]);
 
   return (
     <div className={cx(styles.root, { [styles.rootBorderBottom]: withBorderBottom })}>
@@ -71,7 +72,7 @@ export const TimelineMarks: FC<TimelineMarksProps> = observer((props) => {
               y1="0"
               x2={`${(index * 100) / (24 * days)}%`}
               y2="6px"
-              stroke="rgba(204, 204, 220, 0.65)"
+              stroke={theme.colors.border.strong}
             />
           ))}
         </svg>

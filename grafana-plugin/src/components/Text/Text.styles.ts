@@ -1,6 +1,5 @@
 import { css } from '@emotion/css';
 import { GrafanaTheme2 } from '@grafana/data';
-import { Colors } from 'styles/utils.styles';
 
 export const getTextStyles = (theme: GrafanaTheme2) => {
   return {
@@ -36,7 +35,7 @@ export const getTextStyles = (theme: GrafanaTheme2) => {
       }
 
       &--success {
-        color: ${Colors.GREEN_5};
+        color: ${theme.colors.success.text};
       }
 
       &--strong {
@@ -86,7 +85,7 @@ export const getTextStyles = (theme: GrafanaTheme2) => {
       background: hsla(0, 0%, 58.8%, 0.06);
       border: solid hsla(0, 0%, 39.2%, 0.2);
       border-width: 1px 1px 2px;
-      border-radius: 3px;
+      border-radius: ${theme.shape.radius.default};
     `,
     title: css`
       margin: 0;

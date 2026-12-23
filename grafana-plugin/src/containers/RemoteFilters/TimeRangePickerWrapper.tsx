@@ -66,8 +66,8 @@ function evaluateTimeRange(
   const hasDelay = delay && to === 'now';
 
   return {
-    from: dateMath.parse(from, false, timeZone, fiscalYearStartMonth)!,
-    to: dateMath.parse(hasDelay ? 'now-' + delay : to, true, timeZone, fiscalYearStartMonth)!,
+    from: dateMath.toDateTime(from, { roundUp: false, timezone: timeZone, fiscalYearStartMonth })!,
+    to: dateMath.toDateTime(hasDelay ? 'now-' + delay : to, { roundUp: true, timezone: timeZone, fiscalYearStartMonth })!,
     raw: {
       from: from,
       to: to,

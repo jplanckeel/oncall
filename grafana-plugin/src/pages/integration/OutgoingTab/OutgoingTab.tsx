@@ -29,14 +29,14 @@ export const OutgoingTab = ({ openSnowConfigurationDrawer }: { openSnowConfigura
         <Drawer
           title="Outgoing webhook details"
           onClose={closeDrawer}
-          width="640px"
+          size="md"
           tabs={<OutgoingWebhookDetailsDrawerTabs closeDrawer={closeDrawer} />}
         >
           <div />
         </Drawer>
       )}
       {getIsDrawerOpened('newOutgoingWebhook') && (
-        <Drawer title="New Outgoing Webhook" onClose={closeDrawer} width="640px">
+        <Drawer title="New Outgoing Webhook" onClose={closeDrawer} size="md">
           <NewOutgoingWebhookDrawerContent closeDrawer={closeDrawer} />
         </Drawer>
       )}

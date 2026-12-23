@@ -16,7 +16,7 @@ export const getEscalationChainStyles = (theme: GrafanaTheme2) => {
       display: flex;
       align-items: flex-start;
       border: 1px solid ${theme.colors.border.weak};
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
     `,
 
     newEscalationChain: css`

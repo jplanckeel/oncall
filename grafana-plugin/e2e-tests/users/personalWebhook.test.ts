@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures';
 import grafanaApiClient from '../utils/clients/grafana';
-import { clickButton, generateRandomValue } from '../utils/forms';
+import { clickButton, clickDropdownOption, generateRandomValue } from '../utils/forms';
 import { goToOnCallPage } from '../utils/navigation';
 import { checkWebhookPresenceInTable } from '../utils/outgoingWebhooks';
 
@@ -32,8 +32,8 @@ test('Connects a personal notification webhook', async ({ adminRolePage: { page 
   await page.locator('input[name="name"]').fill(WEBHOOK_NAME);
 
   // Choose a trigger type
-  await page.getByTestId('triggerType-selector').locator('div').nth(1).click();
-  await page.getByLabel('Select options menu').getByText(TRIGGER_TYPE).click();
+  await page.getByTestId('triggerType-selector').click();
+  await clickDropdownOption(page, TRIGGER_TYPE);
 
   // Set a URL
   await page.locator('#OutgoingWebhook div').locator('.monaco-editor').first().click();
@@ -53,8 +53,8 @@ test('Connects a personal notification webhook', async ({ adminRolePage: { page 
   await page.getByRole('tab', { name: 'Webhook connection' }).click();
 
   // Select webhook
-  await page.getByRole('dialog').locator('svg').nth(2).click();
-  await page.getByLabel('Select options menu').getByText(WEBHOOK_NAME).click();
+  await page.getByRole('dialog').getByRole('combobox').first().click();
+  await clickDropdownOption(page, WEBHOOK_NAME);
 
   // Add some context
   await page.getByRole('textbox').fill('{ "test": true }');

@@ -1,7 +1,7 @@
 import { css } from '@emotion/css';
 import { GrafanaTheme2 } from '@grafana/data';
 
-export const getPolicyStyles = (_theme: GrafanaTheme2) => {
+export const getPolicyStyles = (theme: GrafanaTheme2) => {
   return {
     note: css`
       white-space: nowrap;
@@ -11,15 +11,15 @@ export const getPolicyStyles = (_theme: GrafanaTheme2) => {
       padding-right: 6px;
 
       &--green {
-        color: green;
+        color: ${theme.colors.success.text};
       }
 
       &--orange {
-        color: orange;
+        color: ${theme.colors.warning.text};
       }
 
       &--default {
-        color: #1890ff;
+        color: ${theme.colors.text.link};
       }
     `,
 

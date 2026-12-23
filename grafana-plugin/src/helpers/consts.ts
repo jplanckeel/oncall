@@ -10,6 +10,9 @@ export const PluginId = {
 } as const;
 export type PluginId = (typeof PluginId)[keyof typeof PluginId];
 
+// Must stay synchronous: it decides at module load whether to register the user profile tab extension,
+// so the async isAppPluginInstalled() cannot be used here.
+// eslint-disable-next-line @typescript-eslint/no-deprecated
 export const getIsIrmPluginPresent = () => PluginId.Irm in (config.apps ?? {});
 
 // Determine current environment: cloud, oss or local

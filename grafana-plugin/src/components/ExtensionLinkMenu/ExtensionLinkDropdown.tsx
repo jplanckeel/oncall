@@ -1,8 +1,7 @@
 import React, { ReactElement, useEffect, useState } from 'react';
 
-import { SelectableValue } from '@grafana/data';
 import { usePluginLinks } from '@grafana/runtime';
-import { Button, Dropdown, Modal, Select, Stack, ToolbarButton } from '@grafana/ui';
+import { Button, Combobox, ComboboxOption, Dropdown, Modal, Stack, ToolbarButton } from '@grafana/ui';
 import { OnCallPluginExtensionPoints } from 'app-types';
 import { StackSize } from 'helpers/consts';
 import { observer } from 'mobx-react';
@@ -77,7 +76,7 @@ interface TriggerManualWebhookModalProps {
 const TriggerManualWebhookModal = observer(
   ({ isModalOpen, setIsModalOpen, alertGroup }: TriggerManualWebhookModalProps) => {
     const store = useStore();
-    const [selectedWebhookOption, setSelectedWebhookOption] = useState<SelectableValue<string>>(null);
+    const [selectedWebhookOption, setSelectedWebhookOption] = useState<ComboboxOption<string> | null>(null);
 
     useEffect(() => {
       (async () => {
@@ -96,9 +95,8 @@ const TriggerManualWebhookModal = observer(
     return (
       <Modal isOpen={isModalOpen} title={'Select outgoing webhook to trigger'} onDismiss={() => setIsModalOpen(false)}>
         <Stack direction="column" gap={StackSize.lg}>
-          <Select
-            isLoading={store.loaderStore.isLoading(ActionKey.FETCH_WEBHOOKS)}
-            menuShouldPortal
+          <Combobox<string>
+            loading={store.loaderStore.isLoading(ActionKey.FETCH_WEBHOOKS)}
             value={selectedWebhookOption}
             onChange={(option) => setSelectedWebhookOption(option)}
             options={Object.values(store.outgoingWebhookStore.items).map((item) => ({

@@ -59,7 +59,7 @@ const getStyles = (theme: GrafanaTheme2) => {
       width: '100%',
       marginBottom: '24px',
       ' svg': {
-        color: theme.colors.primary.text,
+        color: theme.colors.accent.text,
       },
     }),
     integrationInfoList: css({

@@ -59,8 +59,8 @@ const getDefaultNotificationSettingsSectionByTestId = (page: Page): Locator =>
 const getFirstDefaultNotificationSettingTypeDropdown = async (page: Page): Promise<Locator> => {
   const firstDefaultNotificationSettingRow = getDefaultNotificationSettingsSectionByTestId(page).locator('li >> nth=0');
 
-  // get the notification type dropdown specifically
-  return firstDefaultNotificationSettingRow.locator('div[class*="input-wrapper"] >> nth=1');
+  // the "notify by" combobox of that row
+  return firstDefaultNotificationSettingRow;
 };
 
 export const configureUserNotificationSettings = async (page: Page, notifyBy: NotifyBy): Promise<void> => {
@@ -85,6 +85,7 @@ export const configureUserNotificationSettings = async (page: Page, notifyBy: No
     page,
     value: notifyBy,
     selectType: 'grafanaSelect',
+    placeholderText: 'Notify by',
     startingLocator: firstDefaultNotificationTypeDropdopdown,
     optionExactMatch: false, // there are emojis at the end
   });

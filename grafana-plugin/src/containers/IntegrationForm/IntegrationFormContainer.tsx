@@ -2,7 +2,7 @@ import React, { useState, ChangeEvent } from 'react';
 
 import { cx } from '@emotion/css';
 import { config } from '@grafana/runtime';
-import { Drawer, Stack, Input, Tag, EmptySearchResult, useStyles2 } from '@grafana/ui';
+import { Drawer, Stack, Input, Tag, EmptyState, useStyles2 } from '@grafana/ui';
 import { StackSize } from 'helpers/consts';
 import { observer } from 'mobx-react';
 
@@ -59,7 +59,7 @@ export const IntegrationFormContainer = observer((props: IntegrationFormContaine
   return (
     <>
       {showIntegrationsListDrawer && (
-        <Drawer scrollableContent title="New Integration" onClose={onHide} closeOnMaskClick={false} width="640px">
+        <Drawer scrollableContent title="New Integration" onClose={onHide} closeOnMaskClick={false} size="md">
           <div className={styles.content}>
             <Stack direction="column">
               <Text type="secondary">
@@ -82,7 +82,7 @@ export const IntegrationFormContainer = observer((props: IntegrationFormContaine
         </Drawer>
       )}
       {(showNewIntegrationForm || !showIntegrationsListDrawer) && (
-        <Drawer scrollableContent title={getTitle()} onClose={onHide} closeOnMaskClick={false} width="640px">
+        <Drawer scrollableContent title={getTitle()} onClose={onHide} closeOnMaskClick={false} size="md">
           <div className={styles.content}>
             <Stack direction="column">
               <IntegrationForm
@@ -160,7 +160,7 @@ const IntegrationBlocks: React.FC<{
           );
         })
       ) : (
-        <EmptySearchResult>Could not find anything matching your query</EmptySearchResult>
+        <EmptyState variant="not-found" message="Could not find anything matching your query" />
       )}
     </div>
   );

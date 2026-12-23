@@ -1,6 +1,5 @@
 import { css } from '@emotion/css';
 import { GrafanaTheme2 } from '@grafana/data';
-import { Colors } from 'styles/utils.styles';
 
 export const getUserGroupStyles = (theme: GrafanaTheme2) => {
   return {
@@ -10,8 +9,8 @@ export const getUserGroupStyles = (theme: GrafanaTheme2) => {
 
     sortable: css`
       z-index: 1062;
-      box-shadow: ${theme.isDark ? 'rgb(17 18 23) 0 0 0 2px, rgb(61 113 217) 0 0 0 4px;' : ''};
-      background: ${theme.isDark ? '#34363d' : ''};
+      box-shadow: 0 0 0 2px ${theme.colors.background.primary}, 0 0 0 4px ${theme.colors.accent.main};
+      background: ${theme.colors.background.secondary};
     `,
 
     separator: css`
@@ -42,7 +41,7 @@ export const getUserGroupStyles = (theme: GrafanaTheme2) => {
 
     user: css`
       background: #${theme.colors.background.secondary};
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
       display: flex;
       position: relative;
 
@@ -59,10 +58,10 @@ export const getUserGroupStyles = (theme: GrafanaTheme2) => {
 
     icon: css`
       display: block;
-      color: ${Colors.ALWAYS_GREY};
+      color: ${theme.colors.text.secondary};
 
       &:hover {
-        color: #fff;
+        color: ${theme.colors.text.primary};
       }
     `,
 

@@ -38,7 +38,7 @@ export const Header = observer(() => {
           <div className={styles.navbarHeadingContainer}>
             <div className={cx('page-header__sub-title')}>{APP_SUBTITLE}</div>
 
-            <Card heading={undefined} className={styles.navbarHeading}>
+            <Card className={styles.navbarHeading}>
               <a
                 href="https://github.com/grafana/oncall"
                 className={styles.navbarLink}

@@ -6,7 +6,7 @@ import { IconName, Tab, TabsBar } from '@grafana/ui';
 import { pages } from 'pages/pages';
 import { useStore } from 'state/useStore';
 
-export const LegacyNavTabsBar = function ({ currentPage }: { currentPage: string }): JSX.Element {
+export const LegacyNavTabsBar = function ({ currentPage }: { currentPage: string }): React.JSX.Element {
   const store = useStore();
 
   const navigationPages = Object.keys(pages)

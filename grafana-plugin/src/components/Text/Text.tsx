@@ -168,7 +168,7 @@ const Title: FC<TitleProps> = (props) => {
 
   const { level, className, style, ...restProps } = props;
   // @ts-ignore
-  const Tag: keyof JSX.IntrinsicElements = `h${level}`;
+  const Tag: keyof React.JSX.IntrinsicElements = `h${level}`;
 
   return (
     <Tag className={cx(styles.title, className)} style={style}>

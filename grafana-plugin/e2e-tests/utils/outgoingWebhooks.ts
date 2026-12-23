@@ -10,11 +10,7 @@ export const checkWebhookPresenceInTable = async ({
   expectedTriggerType: string;
 }) => {
   // filter table to show only created schedule
-  await page
-    .locator('div')
-    .filter({ hasText: /^Search or filter results\.\.\.$/ })
-    .nth(1)
-    .click();
+  await page.getByPlaceholder('Search or filter results...').click();
   await page.keyboard.insertText(webhookName);
   await page.keyboard.press('Enter');
   await page.waitForTimeout(2000);

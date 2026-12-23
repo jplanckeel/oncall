@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { css, cx } from '@emotion/css';
-import { Button, IconButton, Tooltip, Stack, useStyles2 } from '@grafana/ui';
+import { Button, IconButton, Tooltip, Stack, useStyles2, useTheme2 } from '@grafana/ui';
 import { UserActions } from 'helpers/authorization/authorization';
 import { StackSize } from 'helpers/consts';
 import { getUtilStyles } from 'styles/utils.styles';
@@ -23,6 +23,7 @@ export const IncidentRelatedUsers = (props: { incident: ApiSchemas['AlertGroup']
 
   const styles = useStyles2(getStyles);
   const utilStyles = useStyles2(getUtilStyles);
+  const theme = useTheme2();
 
   let users = [...related_users];
 
@@ -33,9 +34,9 @@ export const IncidentRelatedUsers = (props: { incident: ApiSchemas['AlertGroup']
   function renderUser(user: Partial<ApiSchemas['User']>) {
     let badge = undefined;
     if (incident.resolved_by_user && user.pk === incident.resolved_by_user.pk) {
-      badge = <IconButton tooltipPlacement="top" tooltip="Resolved" name="check-circle" style={{ color: '#52c41a' }} />;
+      badge = <IconButton tooltipPlacement="top" tooltip="Resolved" name="check-circle" style={{ color: theme.colors.success.text }} />;
     } else if (incident.acknowledged_by_user && user.pk === incident.acknowledged_by_user.pk) {
-      badge = <IconButton tooltipPlacement="top" tooltip="Acknowledged" name="eye" style={{ color: '#f2c94c' }} />;
+      badge = <IconButton tooltipPlacement="top" tooltip="Acknowledged" name="eye" style={{ color: theme.colors.warning.text }} />;
     }
 
     return (
