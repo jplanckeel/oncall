@@ -35,7 +35,7 @@ export const getCloudPageStyles = (theme: GrafanaTheme2) => {
     `,
 
     cloudOncallName: css`
-      color: #f55f3e;
+      color: ${theme.colors.warning.text};
     `,
 
     blockIcon: css`

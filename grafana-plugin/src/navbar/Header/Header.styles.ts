@@ -47,8 +47,8 @@ export const getHeaderStyles = (theme: GrafanaTheme2) => {
     irmIcon: css`
       font-size: 12px;
       padding: 2px 4px;
-      border: 1px solid #ffb375;
-      color: #ffb375;
+      border: 1px solid ${theme.colors.warning.border};
+      color: ${theme.colors.warning.text};
     `,
 
     banners: css`

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { EmptySearchResult, Stack, useStyles2 } from '@grafana/ui';
+import { EmptyState, Stack, useStyles2 } from '@grafana/ui';
 import { StackSize } from 'helpers/consts';
 import { observer } from 'mobx-react';
 
@@ -52,7 +52,7 @@ export const WebhookPresetBlocks: React.FC<{
           );
         })
       ) : (
-        <EmptySearchResult>Could not find anything matching your query</EmptySearchResult>
+        <EmptyState variant="not-found" message="Could not find anything matching your query" />
       )}
     </div>
   );

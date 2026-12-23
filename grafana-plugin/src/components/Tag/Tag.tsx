@@ -50,14 +50,14 @@ export const Tag: FC<TagProps> = (props) => {
         styles[color]
       : css`
           background-color: ${color};
-          color: ${theme.colors.primary.contrastText};
+          color: ${theme.colors.getContrastText(color)};
         `;
   }
 
   function getStyles(theme: GrafanaTheme2) {
     return {
       root: css`
-        border-radius: 2px;
+        border-radius: ${theme.shape.radius.sm};
         line-height: 100%;
         padding: 5px 8px;
         display: inline-block;
@@ -74,27 +74,27 @@ export const Tag: FC<TagProps> = (props) => {
       success: css`
         background-color: ${theme.colors.success.main};
         border: solid 1px ${theme.colors.success.main};
-        color: ${theme.isDark ? '#fff' : theme.colors.success.contrastText};
+        color: ${theme.colors.success.contrastText};
       `,
       warning: css`
         background-color: ${theme.colors.warning.main};
         border: solid 1px ${theme.colors.warning.main};
-        color: #fff;
+        color: ${theme.colors.warning.contrastText};
       `,
       error: css`
         background-color: ${theme.colors.error.main};
         border: solid 1px ${theme.colors.error.main};
-        color: ${theme.isDark ? '#fff' : theme.colors.error.contrastText};
+        color: ${theme.colors.error.contrastText};
       `,
       secondary: css`
         background-color: ${theme.colors.secondary.main};
         border: solid 1px ${theme.colors.secondary.main};
-        color: ${theme.isDark ? '#fff' : theme.colors.secondary.contrastText};
+        color: ${theme.colors.secondary.contrastText};
       `,
       info: css`
-        background-color: ${theme.colors.primary.main};
-        border: solid 1px ${theme.colors.primary.main};
-        color: ${theme.isDark ? '#fff' : theme.colors.info.contrastText};
+        background-color: ${theme.colors.info.main};
+        border: solid 1px ${theme.colors.info.main};
+        color: ${theme.colors.info.contrastText};
       `,
 
       successLabel: getLabelCss('green', theme),

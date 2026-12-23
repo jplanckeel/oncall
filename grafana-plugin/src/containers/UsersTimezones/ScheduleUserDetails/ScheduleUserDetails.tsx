@@ -163,20 +163,20 @@ const getStyles = (theme: GrafanaTheme2) => {
       line-height: 16px;
       color: ${theme.colors.background.primary};
       padding: 2px 7px;
-      border-radius: 4px;
+      border-radius: ${theme.shape.radius.default};
       margin-bottom: 10px;
     `,
 
     oncallBadgeNow: css`
-      background: #6ccf8e;
+      background: ${theme.colors.success.main};
     `,
 
     oncallBadgeInside: css`
-      background: #ccccdc;
+      background: ${theme.colors.text.secondary};
     `,
 
     oncallBadgeOutside: css`
-      background: rgba(204, 204, 220, 0.4);
+      background: ${theme.colors.secondary.main};
     `,
 
     lineBreak: css`
@@ -185,7 +185,7 @@ const getStyles = (theme: GrafanaTheme2) => {
     `,
 
     icon: css`
-      color: #ccccdc;
+      color: ${theme.colors.text.secondary};
     `,
 
     username: css`

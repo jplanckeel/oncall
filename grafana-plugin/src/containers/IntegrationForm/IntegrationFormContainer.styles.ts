@@ -61,7 +61,7 @@ export const getIntegrationFormContainerStyles = (theme: GrafanaTheme2) => {
       padding: 12px;
       margin-bottom: 24px;
       border: 1px solid ${theme.colors.border.weak};
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
     `,
 
     extraFieldsRadio: css`

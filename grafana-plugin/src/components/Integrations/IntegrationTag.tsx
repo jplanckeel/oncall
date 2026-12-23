@@ -1,6 +1,7 @@
 import React, { FC } from 'react';
 
 import { css } from '@emotion/css';
+import { GrafanaTheme2 } from '@grafana/data';
 import { useStyles2 } from '@grafana/ui';
 
 import { Tag, TagColor } from 'components/Tag/Tag';
@@ -22,11 +23,11 @@ export const IntegrationTag: FC<IntegrationTagProps> = ({ children }) => {
   );
 };
 
-export const getStyles = () => ({
+export const getStyles = (theme: GrafanaTheme2) => ({
   tag: css({
     height: '25px',
   }),
   radius: css({
-    borderRadius: '4px',
+    borderRadius: theme.shape.radius.sm,
   }),
 });

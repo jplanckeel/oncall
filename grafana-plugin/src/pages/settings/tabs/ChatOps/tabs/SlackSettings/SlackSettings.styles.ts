@@ -1,7 +1,7 @@
 import { css } from '@emotion/css';
-import { Colors } from 'styles/utils.styles';
+import { GrafanaTheme2 } from '@grafana/data';
 
-export const getSlackSettingsStyles = () => ({
+export const getSlackSettingsStyles = (theme: GrafanaTheme2) => ({
   title: css`
     margin-bottom: 20px;
   `,
@@ -16,7 +16,7 @@ export const getSlackSettingsStyles = () => ({
   `,
 
   slackSettings: css`
-    border-bottom: 1px solid ${Colors.BORDER};
+    border-bottom: 1px solid ${theme.colors.border.weak};
   `,
 
   slackInfoblock: css`

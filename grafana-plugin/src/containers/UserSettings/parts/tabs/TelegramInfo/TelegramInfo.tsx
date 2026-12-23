@@ -115,7 +115,7 @@ export const TelegramInfo = observer((_props: TelegramInfoProps) => {
 const getStyles = (theme: GrafanaTheme2) => {
   return {
     verificationCode: css`
-      color: ${theme.colors.primary.text};
+      color: ${theme.colors.accent.text};
     `,
 
     verificationCodeText: css`

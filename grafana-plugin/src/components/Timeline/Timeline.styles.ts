@@ -1,6 +1,7 @@
 import { css } from '@emotion/css';
+import { GrafanaTheme2 } from '@grafana/data';
 
-export const getTimelineStyles = () => {
+export const getTimelineStyles = (theme: GrafanaTheme2) => {
   return {
     root: css`
       padding: 0;
@@ -17,7 +18,7 @@ export const getTimelineStyles = () => {
     dot: css`
       width: 28px;
       height: 28px;
-      border-radius: 50%;
+      border-radius: ${theme.shape.radius.circle};
       text-align: center;
       line-height: 28px;
       font-size: 14px;

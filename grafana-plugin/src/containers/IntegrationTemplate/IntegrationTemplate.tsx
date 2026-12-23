@@ -186,7 +186,7 @@ export const IntegrationTemplate = observer((props: IntegrationTemplateProps) =>
       }
       onClose={onHide}
       closeOnMaskClick={false}
-      width={'95%'}
+      size="lg"
     >
       <div className={styles.containerWrapper}>
         <div className={styles.container}>

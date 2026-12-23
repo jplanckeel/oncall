@@ -90,14 +90,15 @@ export const getRotationFormStyles = (theme: GrafanaTheme2) => {
       width: 28px;
       height: 28px;
       background: ${theme.colors.background.secondary};
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
       line-height: 28px;
       text-align: center;
       cursor: pointer;
     `,
 
     daySelected: css`
-      background: #3d71d9;
+      background: ${theme.colors.accent.main};
+      color: ${theme.colors.accent.contrastText};
     `,
 
     confirmationModal: css`

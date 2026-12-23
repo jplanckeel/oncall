@@ -5,7 +5,7 @@ export const getBlockStyles = (theme: GrafanaTheme2) => {
   return {
     root: css`
       padding: 16px;
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
 
       &--withBackGround {
         background: ${theme.colors.background.secondary};
@@ -24,7 +24,7 @@ export const getBlockStyles = (theme: GrafanaTheme2) => {
       }
 
       &--shadowed {
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+        box-shadow: ${theme.shadows.z3};
       }
     `,
   };

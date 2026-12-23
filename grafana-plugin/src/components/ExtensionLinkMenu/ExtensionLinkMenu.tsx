@@ -110,7 +110,7 @@ function DeclareIncidentMenuItem({
             type: PluginExtensionTypes.link,
             path: declareIncidentLink,
             icon: 'fire',
-            category: 'Incident',
+            group: { name: 'Incident' },
             title: 'Declare incident',
             pluginId: getPluginId(),
           } as Partial<PluginExtensionLink>,
@@ -148,16 +148,18 @@ function useExtensionLinksByCategory(extensions: PluginExtensionLink[]): Extensi
     const categorised: Record<string, PluginExtensionLink[]> = {};
 
     for (const link of extensions) {
-      if (!link.category) {
+      // `category` is still set by extensions from older plugins
+      // eslint-disable-next-line @typescript-eslint/no-deprecated
+      const groupName = link.group?.name ?? link.category;
+      if (!groupName) {
         uncategorised.push(link);
         continue;
       }
 
-      if (!Array.isArray(categorised[link.category])) {
-        categorised[link.category] = [];
+      if (!Array.isArray(categorised[groupName])) {
+        categorised[groupName] = [];
       }
-      categorised[link.category].push(link);
-      continue;
+      categorised[groupName].push(link);
     }
 
     return {

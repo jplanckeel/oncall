@@ -53,7 +53,7 @@ export const PluginLink: FC<PluginLinkProps> = (props) => {
 const getStyles = (theme: GrafanaTheme2) => {
   return {
     root: css`
-      color: ${theme.colors.primary.text};
+      color: ${theme.colors.text.link};
 
       &--disabled {
         color: ${theme.colors.text.disabled};

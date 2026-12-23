@@ -149,7 +149,7 @@ const getStyles = (theme: GrafanaTheme2) => {
         font-weight: 400;
         font-size: 14px;
         line-height: 20px;
-        color: ${theme.colors.primary.text};
+        color: ${theme.colors.accent.text};
       }
     `,
 

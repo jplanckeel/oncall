@@ -276,7 +276,7 @@ const getStyles = (theme: GrafanaTheme2) => {
       white-space: normal;
 
       a {
-        color: ${theme.colors.primary.text};
+        color: ${theme.colors.text.link};
       }
     `,
   };

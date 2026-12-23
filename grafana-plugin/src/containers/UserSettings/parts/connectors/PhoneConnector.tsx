@@ -141,7 +141,7 @@ export const PhoneConnector = observer((props: PhoneConnectorProps) => {
             <Stack direction="column" gap={StackSize.xs}>
               <div className={cx('tag-container')}>
                 <Tag
-                  color={'rgba(204, 204, 220, 0.04)'}
+                  color={theme.colors.background.secondary}
                   border={theme.colors.border.weak}
                   className={cx('tag', 'tag-left')}
                 >

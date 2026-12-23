@@ -1,6 +1,5 @@
 import { css } from '@emotion/css';
 import { GrafanaTheme2 } from '@grafana/data';
-import { Colors } from 'styles/utils.styles';
 
 export const getExpandedIntegrationRouteDisplayStyles = (theme: GrafanaTheme2) => {
   return {
@@ -24,7 +23,7 @@ export const getExpandedIntegrationRouteDisplayStyles = (theme: GrafanaTheme2) =
       display: flex;
       flex-direction: column;
       width: 200px;
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
     `,
 
     integrationsActionItem: css`
@@ -42,7 +41,7 @@ export const getExpandedIntegrationRouteDisplayStyles = (theme: GrafanaTheme2) =
       flex-direction: row;
 
       &:hover {
-        background: ${theme.isLight ? Colors.HOVER : Colors.GRAY_9};
+        background: ${theme.colors.action.hover};
       }
     `,
 

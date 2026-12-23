@@ -7,7 +7,7 @@ export const getIntegrationBlockStyles = (theme: GrafanaTheme2) => {
       padding: 16px;
       background-color: ${theme.colors.background.secondary};
       border: 1px solid ${theme.components.panel.borderColor} !important;
-      border-radius: 4px;
+      border-radius: ${theme.shape.radius.default};
 
       &--noBorderBottom {
         border-bottom-left-radius: 0 !important;

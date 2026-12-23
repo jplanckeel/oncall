@@ -1,6 +1,6 @@
 import { css } from '@emotion/css';
 import { GrafanaTheme2 } from '@grafana/data';
-import { Colors, getLabelBackgroundTextColorObject } from 'styles/utils.styles';
+import { getLabelBackgroundTextColorObject } from 'styles/utils.styles';
 
 export const getIncidentStyles = (theme: GrafanaTheme2) => {
   return {
@@ -38,11 +38,11 @@ export const getIncidentStyles = (theme: GrafanaTheme2) => {
     timelineIconBackground: css`
       width: 28px;
       height: 28px;
-      border-radius: 50%;
+      border-radius: ${theme.shape.radius.circle};
       display: flex;
       justify-content: center;
       align-items: center;
-      background: rgba(${theme.isDark ? '70, 76, 84, 1' : '70, 76, 84, 0'});
+      background: ${theme.isDark ? theme.colors.secondary.main : 'transparent'};
     `,
 
     message: css`
@@ -89,7 +89,7 @@ export const getIncidentStyles = (theme: GrafanaTheme2) => {
 
     incidentsContent: css`
       > div:not(:last-child) {
-        border-bottom: 1px solid ${Colors.BORDER};
+        border-bottom: 1px solid ${theme.colors.border.weak};
         padding-bottom: 16px;
       }
 
@@ -176,7 +176,7 @@ export const getIncidentStyles = (theme: GrafanaTheme2) => {
     statusTag: css`
       height: 24px;
       padding: 5px 8px;
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
     `,
 
     pagedUsers: css`

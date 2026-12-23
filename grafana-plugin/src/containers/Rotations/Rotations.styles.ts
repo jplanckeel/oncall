@@ -8,7 +8,7 @@ export const getRotationsStyles = (theme: GrafanaTheme2) => {
       border: 1px solid ${theme.colors.border.weak};
       display: flex;
       flex-direction: column;
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
 
       &--withNoBackgroundAndBorder {
         background: none;

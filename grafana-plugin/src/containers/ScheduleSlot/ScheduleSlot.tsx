@@ -7,7 +7,7 @@ import dayjs from 'dayjs';
 import { StackSize } from 'helpers/consts';
 import { truncateTitle } from 'helpers/string';
 import { observer } from 'mobx-react';
-import { Colors, getLabelCss } from 'styles/utils.styles';
+import { getLabelCss } from 'styles/utils.styles';
 
 import NonExistentUserName from 'components/NonExistentUserName/NonExistentUserName';
 import { RenderConditionally } from 'components/RenderConditionally/RenderConditionally';
@@ -536,8 +536,8 @@ const getStyles = (theme: GrafanaTheme2) => {
   return {
     root: css`
       height: 28px;
-      background: ${Colors.GRAY_8};
-      border-radius: 2px;
+      background: ${theme.colors.secondary.main};
+      border-radius: ${theme.shape.radius.default};
       position: relative;
       display: flex;
       overflow: hidden;
@@ -562,11 +562,10 @@ const getStyles = (theme: GrafanaTheme2) => {
       flex-shrink: 0;
     `,
 
-    // TODO: What would be a matching value from theme for background?
     gap: css`
-      background: rgba(209, 14, 92, 0.2);
+      background: ${theme.colors.error.transparent};
       border: 1px dashed ${theme.colors.error.text};
-      color: rgba(209, 14, 92, 0.5);
+      color: ${theme.colors.error.text};
       visibility: hidden;
     `,
 
@@ -574,7 +573,7 @@ const getStyles = (theme: GrafanaTheme2) => {
       width: 12px;
       height: 12px;
       background: ${getLabelCss('blue', theme)};
-      border-radius: 50%;
+      border-radius: ${theme.shape.radius.circle};
       display: flex;
       justify-content: center;
     `,
@@ -593,7 +592,7 @@ const getStyles = (theme: GrafanaTheme2) => {
 
     label: css`
       background: rgba(255, 255, 255, 0.7);
-      border-radius: 2px;
+      border-radius: ${theme.shape.radius.default};
       display: inline-block;
       padding: 2px 4px;
       line-height: 16px;
@@ -612,7 +611,7 @@ const getStyles = (theme: GrafanaTheme2) => {
     detailsUserStatus: css`
       width: 10px;
       height: 10px;
-      border-radius: 50%;
+      border-radius: ${theme.shape.radius.circle};
 
       &--success {
         background-color: ${theme.colors.success.text};
@@ -629,7 +628,7 @@ const getStyles = (theme: GrafanaTheme2) => {
     `,
 
     isOnCallIcon: css`
-      color: ${theme.isDark ? '#181b1f' : '#fff'};
+      color: ${theme.colors.background.primary};
       vertical-align: middle;
     `,
 
@@ -641,7 +640,7 @@ const getStyles = (theme: GrafanaTheme2) => {
     badge: css`
       width: 8px;
       height: 8px;
-      border-radius: 50%;
+      border-radius: ${theme.shape.radius.circle};
       margin: 0 auto;
     `,
 

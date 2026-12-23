@@ -39,11 +39,11 @@ export const getAddRespondersStyles = (theme: GrafanaTheme2) => {
     timelineIconBackground: css`
       width: 28px;
       height: 28px;
-      border-radius: 50%;
+      border-radius: ${theme.shape.radius.circle};
       display: flex;
       justify-content: center;
       align-items: center;
-      background: rgba(${theme.isDark ? '70, 76, 84, 1' : '70, 76, 84, 0'});
+      background: ${theme.isDark ? theme.colors.secondary.main : 'transparent'};
 
       & > img {
         width: 100%;
@@ -51,7 +51,7 @@ export const getAddRespondersStyles = (theme: GrafanaTheme2) => {
       }
 
       &--green {
-        background: #299c46;
+        background: ${theme.colors.success.main};
       }
     `,
 
