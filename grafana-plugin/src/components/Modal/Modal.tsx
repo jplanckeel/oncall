@@ -5,8 +5,6 @@ import { GrafanaTheme2 } from '@grafana/data';
 import { useStyles2 } from '@grafana/ui';
 import ReactModal from 'react-modal';
 
-ReactModal.setAppElement('#reactRoot');
-
 export interface ModalProps {
   title?: string | ReactElement;
   className?: string;
@@ -26,6 +24,9 @@ export const Modal: FC<PropsWithChildren<ModalProps>> = (props) => {
 
   return (
     <ReactModal
+      // The rest of the page stays usable while the modal is open (there is no overlay). It must not be aria-hidden, all
+      // the more so as Grafana renders the menus of the modal's own dropdowns there
+      ariaHideApp={false}
       shouldCloseOnOverlayClick={false}
       style={{
         overlay: {},

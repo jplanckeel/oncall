@@ -45,6 +45,11 @@ export const Tag: FC<TagProps> = (props) => {
   );
 
   function getMatchingClass() {
+    // getContrastText throws when it is given no color
+    if (!color) {
+      return undefined;
+    }
+
     return styles[color]
       ? // Either pick a defined style already or create one on the spot with the passed bgColor
         styles[color]
