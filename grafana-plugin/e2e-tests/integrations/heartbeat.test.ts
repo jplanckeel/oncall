@@ -48,10 +48,7 @@ test.describe("updating an integration's heartbeat interval works", async () => 
 
     const heartbeatSettingsForm = page.getByTestId(HEARTBEAT_SETTINGS_FORM_TEST_ID);
 
-    const endpoint = await heartbeatSettingsForm
-      .getByTestId('input-wrapper')
-      .locator('input[class*="input-input"]')
-      .inputValue();
+    const endpoint = await heartbeatSettingsForm.getByLabel('Endpoint').inputValue();
 
     /**
      * make an HTTP call to the integration's hearbeat URL and assert that it was called
