@@ -1,6 +1,6 @@
 module github.com/grafana/grafana-oncall-app
 
-go 1.26.5
+go 1.26.12
 
 require github.com/grafana/grafana-plugin-sdk-go v0.296.5
 
