@@ -3,6 +3,7 @@ from random import randint
 from typing import Optional
 
 import requests
+from django.conf import settings
 from django.core.cache import cache
 
 from apps.base.utils import live_settings
@@ -54,7 +55,12 @@ class ZvonokPhoneProvider(PhoneProvider):
         except requests.exceptions.HTTPError as http_err:
             logger.error(f"ZvonokPhoneProvider.make_notification_call: failed {http_err}")
             raise FailedToMakeCall(graceful_msg=self._get_graceful_msg(body, number))
-        except (requests.exceptions.ConnectionError, requests.exceptions.JSONDecodeError, TypeError) as err:
+        except (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.Timeout,
+            requests.exceptions.JSONDecodeError,
+            TypeError,
+        ) as err:
             logger.error(f"ZvonokPhoneProvider.make_notification_call: failed {err}")
             raise FailedToMakeCall(graceful_msg=f"Failed make notification call to {number}")
 
@@ -79,7 +85,12 @@ class ZvonokPhoneProvider(PhoneProvider):
         except requests.exceptions.HTTPError as http_err:
             logger.error(f"ZvonokPhoneProvider.make_call: failed {http_err}")
             raise FailedToMakeCall(graceful_msg=self._get_graceful_msg(body, number))
-        except (requests.exceptions.ConnectionError, requests.exceptions.JSONDecodeError, TypeError) as err:
+        except (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.Timeout,
+            requests.exceptions.JSONDecodeError,
+            TypeError,
+        ) as err:
             logger.error(f"ZvonokPhoneProvider.make_call: failed {err}")
             raise FailedToMakeCall(graceful_msg=f"Failed make call to {number}")
 
@@ -94,7 +105,7 @@ class ZvonokPhoneProvider(PhoneProvider):
         if speaker:
             params["speaker"] = speaker
 
-        return requests.post(ZVONOK_CALL_URL, params=params)
+        return requests.post(ZVONOK_CALL_URL, params=params, timeout=settings.OUTGOING_HTTP_TIMEOUT)
 
     def _verification_call_create(self, number: str, code: int):
         params = {
@@ -103,7 +114,7 @@ class ZvonokPhoneProvider(PhoneProvider):
             "phone": number,
             "pincode": code,
         }
-        return requests.post(ZVONOK_VERIFICATION_CALL_URL, params=params)
+        return requests.post(ZVONOK_VERIFICATION_CALL_URL, params=params, timeout=settings.OUTGOING_HTTP_TIMEOUT)
 
     def _get_graceful_msg(self, body, number):
         if body:
@@ -130,7 +141,12 @@ class ZvonokPhoneProvider(PhoneProvider):
         except requests.exceptions.HTTPError as http_err:
             logger.error(f"ZvonokPhoneProvider.make_verification_call: failed {http_err}")
             raise FailedToStartVerification(graceful_msg=self._get_graceful_msg(body, number))
-        except (requests.exceptions.ConnectionError, requests.exceptions.JSONDecodeError, TypeError) as err:
+        except (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.Timeout,
+            requests.exceptions.JSONDecodeError,
+            TypeError,
+        ) as err:
             logger.error(f"ZvonokPhoneProvider.make_verification_call: failed {err}")
             raise FailedToStartVerification(graceful_msg=f"Failed make verification call to {number}")
 

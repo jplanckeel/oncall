@@ -26,7 +26,7 @@ def send_alert_group_escalation_auditor_task_heartbeat() -> None:
     heartbeat_url = settings.ALERT_GROUP_ESCALATION_AUDITOR_CELERY_TASK_HEARTBEAT_URL
     if heartbeat_url:
         task_logger.info(f"Sending heartbeat to configured URL: {heartbeat_url}")
-        requests.get(heartbeat_url).raise_for_status()
+        requests.get(heartbeat_url, timeout=settings.OUTGOING_HTTP_TIMEOUT).raise_for_status()
         task_logger.info(f"Heartbeat successfully sent to {heartbeat_url}")
     else:
         task_logger.info("Skipping sending heartbeat as no heartbeat URL is configured")

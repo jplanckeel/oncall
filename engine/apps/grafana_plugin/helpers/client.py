@@ -116,6 +116,7 @@ class APIClient:
     def call_api(
         self, endpoint: str, http_method: HttpMethod, body: typing.Optional[typing.Dict] = None, **kwargs
     ) -> APIClientResponse[_RT]:
+        kwargs.setdefault("timeout", settings.OUTGOING_HTTP_TIMEOUT)
         request_start = time.perf_counter()
         call_status: ApiClientResponseCallStatus = {
             "url": urljoin(self.api_url, endpoint),

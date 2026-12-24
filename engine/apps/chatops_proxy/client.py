@@ -79,7 +79,7 @@ class ChatopsProxyAPIClient:
                 "stack_slug": stack_slug,
             }
         }
-        response = requests.post(url=url, json=d, headers=self._headers)
+        response = requests.post(url=url, json=d, headers=self._headers, timeout=settings.OUTGOING_HTTP_TIMEOUT)
         self._check_response(response)
 
         return Tenant(**response.json()["tenant"]), response
@@ -96,7 +96,7 @@ class ChatopsProxyAPIClient:
             }
         }
 
-        response = requests.post(url=url, json=d, headers=self._headers)
+        response = requests.post(url=url, json=d, headers=self._headers, timeout=settings.OUTGOING_HTTP_TIMEOUT)
         self._check_response(response)
 
         return response.json()["removed"], response
@@ -111,7 +111,7 @@ class ChatopsProxyAPIClient:
             "cluster_slug": cluster_slug,
             "slack_team_id": slack_team_id,
         }
-        response = requests.post(url=url, json=d, headers=self._headers)
+        response = requests.post(url=url, json=d, headers=self._headers, timeout=settings.OUTGOING_HTTP_TIMEOUT)
         self._check_response(response)
         return response
 
@@ -126,7 +126,7 @@ class ChatopsProxyAPIClient:
                 "slack_team_id": slack_team_id,
             }
         }
-        response = requests.post(url=url, json=d, headers=self._headers)
+        response = requests.post(url=url, json=d, headers=self._headers, timeout=settings.OUTGOING_HTTP_TIMEOUT)
         self._check_response(response)
         return SlackLink(**response.json()["slack_link"]), response
 
@@ -141,7 +141,7 @@ class ChatopsProxyAPIClient:
                 "slack_team_id": slack_team_id,
             }
         }
-        response = requests.post(url=url, json=d, headers=self._headers)
+        response = requests.post(url=url, json=d, headers=self._headers, timeout=settings.OUTGOING_HTTP_TIMEOUT)
         self._check_response(response)
         return response.json()["removed"], response
 
@@ -155,7 +155,7 @@ class ChatopsProxyAPIClient:
             "app_redirect": app_redirect,
             "app_type": app_type,
         }
-        response = requests.post(url=url, json=d, headers=self._headers)
+        response = requests.post(url=url, json=d, headers=self._headers, timeout=settings.OUTGOING_HTTP_TIMEOUT)
         self._check_response(response)
         return response.json()["install_link"], response
 
@@ -169,7 +169,7 @@ class ChatopsProxyAPIClient:
             "stack_id": stack_id,
             "provider_type": provider_type,
         }
-        response = requests.post(url=url, json=d, headers=self._headers)
+        response = requests.post(url=url, json=d, headers=self._headers, timeout=settings.OUTGOING_HTTP_TIMEOUT)
         self._check_response(response)
         return OAuthInstallation(**response.json()["oauth_installation"]), response
 
@@ -183,7 +183,7 @@ class ChatopsProxyAPIClient:
             "grafana_user_id": grafana_user_id,
             "app_type": app_type,
         }
-        response = requests.post(url=url, json=d, headers=self._headers)
+        response = requests.post(url=url, json=d, headers=self._headers, timeout=settings.OUTGOING_HTTP_TIMEOUT)
         self._check_response(response)
         return response.json()["removed"], response
 

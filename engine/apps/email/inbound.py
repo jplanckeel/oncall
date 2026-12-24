@@ -43,7 +43,7 @@ class AmazonSESValidatedInboundWebhookView(amazon_ses.AmazonSESInboundWebhookVie
 
     def auto_confirm_sns_subscription(self, sns_message):
         """This method is called after validate_request, so we can be sure that the message is valid."""
-        response = requests.get(sns_message["SubscribeURL"])
+        response = requests.get(sns_message["SubscribeURL"], timeout=settings.OUTGOING_HTTP_TIMEOUT)
         response.raise_for_status()
 
 
