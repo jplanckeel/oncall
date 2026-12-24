@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures';
 import { isGrafanaVersionLowerThan } from '../utils/constants';
+import { searchInRemoteFilters } from '../utils/forms';
 import { goToOnCallPage } from '../utils/navigation';
 import { verifyThatUserCanViewOtherUsers, accessProfileTabs } from '../utils/users';
 
@@ -72,9 +73,7 @@ test.describe('Users screen actions', () => {
 
     await page.waitForTimeout(2000);
 
-    await page.getByPlaceholder('Search or filter results...').click();
-    await page.keyboard.insertText(userName);
-    await page.keyboard.press('Enter');
+    await searchInRemoteFilters(page, userName);
     await page.waitForTimeout(2000);
 
     const result = page.locator(`[data-testid="users-username"]`);

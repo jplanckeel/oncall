@@ -166,6 +166,7 @@ export const OutgoingWebhookFormFields: React.FC<OutgoingWebhookFormFieldsProps>
             >
               <GSelect<ApiSchemas['AlertReceiveChannel']>
                 isMulti
+                dataTestId="integrations-selector"
                 placeholder="Choose (Optional)"
                 items={items}
                 fetchItemsFn={fetchItems}

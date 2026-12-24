@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { css, cx } from '@emotion/css';
-import { Stack, TimeOfDayPicker, useStyles2 } from '@grafana/ui';
+import { Stack, useStyles2 } from '@grafana/ui';
 import moment from 'moment-timezone';
+
+import { TimeOfDayInput } from 'components/TimeOfDayInput/TimeOfDayInput';
 
 interface TimeRangeProps {
   className: string;
@@ -96,13 +98,13 @@ export const TimeRange = (props: TimeRangeProps) => {
     <div className={cx(styles.root, className)}>
       <Stack wrap="wrap">
         <div data-testid="time-range-from">
-          {/* @ts-ignore actually TimeOfDayPicker uses Moment objects */}
-          <TimeOfDayPicker disabled={disabled} value={from} minuteStep={5} onChange={handleChangeFrom} />
+          {/* @ts-ignore actually TimeOfDayInput uses Moment objects */}
+          <TimeOfDayInput disabled={disabled} value={from} minuteStep={5} onChange={handleChangeFrom} />
         </div>
         to
         <div data-testid="time-range-to">
-          {/* @ts-ignore actually TimeOfDayPicker uses Moment objects */}
-          <TimeOfDayPicker disabled={disabled} value={to} minuteStep={5} onChange={handleChangeTo} />
+          {/* @ts-ignore actually TimeOfDayInput uses Moment objects */}
+          <TimeOfDayInput disabled={disabled} value={to} minuteStep={5} onChange={handleChangeTo} />
         </div>
         {showNextDayTip && 'next day'}
       </Stack>

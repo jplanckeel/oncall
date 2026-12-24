@@ -1,5 +1,7 @@
 import { Page, expect } from '@playwright/test';
 
+import { searchInRemoteFilters } from './forms';
+
 export const checkWebhookPresenceInTable = async ({
   page,
   webhookName,
@@ -10,9 +12,7 @@ export const checkWebhookPresenceInTable = async ({
   expectedTriggerType: string;
 }) => {
   // filter table to show only created schedule
-  await page.getByPlaceholder('Search or filter results...').click();
-  await page.keyboard.insertText(webhookName);
-  await page.keyboard.press('Enter');
+  await searchInRemoteFilters(page, webhookName);
   await page.waitForTimeout(2000);
 
   // webhooks table displays details created webhook

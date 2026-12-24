@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import { randomInt, randomUUID } from 'crypto';
 
@@ -14,10 +14,6 @@ type SelectDropdownValueArgs = {
   startingLocator?: Locator;
   // if true, when selecting the dropdown option, use an exact match, otherwise use a substring contains match
   optionExactMatch?: boolean;
-
-  // if true, will press enter in the select dropdown. Some dropdowns don't show a list of options
-  // and instead the user must press enter to trigger the search
-  pressEnterInsteadOfSelectingOption?: boolean;
 };
 
 type ClickButtonArgs = {
@@ -105,16 +101,12 @@ const chooseDropdownValue = async (
 };
 
 export const selectDropdownValue = async (args: SelectDropdownValueArgs): Promise<Locator> => {
-  const { page, value, pressEnterInsteadOfSelectingOption } = args;
+  const { value } = args;
 
   const { element, kind } = await openSelect(args);
   await element.pressSequentially(value);
 
-  if (pressEnterInsteadOfSelectingOption) {
-    await page.keyboard.press('Enter');
-  } else {
-    await chooseDropdownValue(args, kind);
-  }
+  await chooseDropdownValue(args, kind);
 
   return element;
 };
@@ -127,6 +119,34 @@ export const clickDropdownOption = async (page: Page, text: string, exact = true
   const comboboxOption = page.getByRole('option').filter({ has: page.getByText(text, { exact }) });
   const legacyOption = page.getByLabel('Select options menu').getByText(text, { exact });
   await comboboxOption.or(legacyOption).first().click();
+};
+
+/**
+ * The "Search or filter results..." dropdown of the table pages lists the available filters, and also the typed text
+ * described as "Search". Pick the option explicitly: pressing Enter right after typing can select the wrong one, as the
+ * list is refreshed asynchronously.
+ */
+const pickInRemoteFilters = async (page: Page, text: string, optionText: RegExp): Promise<void> => {
+  await page.getByPlaceholder('Search or filter results...').click();
+  await page.keyboard.insertText(text);
+  await page.getByRole('option').filter({ hasText: optionText }).click();
+};
+
+export const searchInRemoteFilters = (page: Page, text: string): Promise<void> =>
+  pickInRemoteFilters(page, text, new RegExp(`^${escapeRegExp(text)}\\s*Search$`));
+
+export const addRemoteFilter = (page: Page, filterName: string): Promise<void> =>
+  pickInRemoteFilters(page, filterName, new RegExp(`^${escapeRegExp(filterName)}$`));
+
+/**
+ * Set the time of a Grafana TimeOfDayPicker, which is a Combobox
+ */
+export const setTimeOfDay = async (page: Page, picker: Locator, time: string): Promise<void> => {
+  const input = picker.getByRole('combobox');
+  await input.click();
+  await input.fill(time);
+  await clickDropdownOption(page, time);
+  await expect(input).toHaveValue(time);
 };
 
 export const generateRandomValue = (): string => randomUUID();
