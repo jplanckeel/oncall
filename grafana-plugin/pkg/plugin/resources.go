@@ -31,20 +31,19 @@ func (a *OnCallSync) Equal(b *OnCallSync) bool {
 		}
 	}
 	for key, teamMembersA := range a.TeamMembers {
-		if teamMembersB, exists := b.TeamMembers[key]; !exists {
-			if len(teamMembersA) != len(teamMembersB) {
+		teamMembersB, exists := b.TeamMembers[key]
+		if !exists || len(teamMembersA) != len(teamMembersB) {
+			return false
+		}
+		sort.Slice(teamMembersA, func(i, j int) bool {
+			return teamMembersA[i] < teamMembersA[j]
+		})
+		sort.Slice(teamMembersB, func(i, j int) bool {
+			return teamMembersB[i] < teamMembersB[j]
+		})
+		for i := range teamMembersA {
+			if teamMembersA[i] != teamMembersB[i] {
 				return false
-			}
-			sort.Slice(teamMembersA, func(i, j int) bool {
-				return teamMembersA[i] < teamMembersA[j]
-			})
-			sort.Slice(teamMembersB, func(i, j int) bool {
-				return teamMembersB[i] < teamMembersB[j]
-			})
-			for i := range teamMembersA {
-				if teamMembersA[i] != teamMembersB[i] {
-					return false
-				}
 			}
 		}
 	}

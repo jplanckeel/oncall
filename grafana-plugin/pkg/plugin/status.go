@@ -204,7 +204,7 @@ func (a *App) ValidateOnCallConnection(ctx context.Context, status *OnCallStatus
 		if engineStatus.ConnectionToGrafana.Connected {
 			status.PluginConnection.GrafanaURLFromEngine.SetValid()
 		} else {
-			status.PluginConnection.GrafanaURLFromPlugin.SetInvalid(fmt.Sprintf("While contacting Grafana: %s from Engine: %s, received status: %d, additional: %s",
+			status.PluginConnection.GrafanaURLFromEngine.SetInvalid(fmt.Sprintf("While contacting Grafana: %s from Engine: %s, received status: %d, additional: %s",
 				engineStatus.ConnectionToGrafana.GrafanaURL,
 				settings.OnCallAPIURL,
 				engineStatus.ConnectionToGrafana.StatusCode,

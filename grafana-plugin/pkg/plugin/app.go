@@ -124,6 +124,7 @@ func (a *App) CheckOnCallApiHealthStatus(onCallPluginSettings *OnCallPluginSetti
 		log.DefaultLogger.Error("Error request to oncall", "error", err)
 		return http.StatusBadRequest, err
 	}
+	defer healthRes.Body.Close()
 
 	if healthRes.StatusCode != http.StatusOK {
 		log.DefaultLogger.Error("Error request to oncall", "error", healthRes.Status)

@@ -186,8 +186,9 @@ func (a *App) makeSyncRequest(ctx context.Context, forceSend bool) error {
 		}
 	} else {
 		log.DefaultLogger.Info("sync ok", "status", res.StatusCode)
+		// only remember data the engine accepted, otherwise the next sync would be skipped as "no changes"
+		a.lastOnCallSync = onCallSync
 	}
 
-	a.lastOnCallSync = onCallSync
 	return nil
 }

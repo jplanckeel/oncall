@@ -2,6 +2,7 @@ package plugin
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -103,8 +104,12 @@ type OnCallUserCache struct {
 
 	lockInitLock sync.Mutex
 	userLocks    map[string]*sync.Mutex
-	userCache    map[string]*OnCallUser
-	userExpiry   map[string]time.Time
+
+	// userCacheLock guards userCache and userExpiry: the locks in userLocks are per user, so they don't prevent
+	// requests of different users from accessing the maps concurrently
+	userCacheLock sync.RWMutex
+	userCache     map[string]*OnCallUser
+	userExpiry    map[string]time.Time
 }
 
 const USER_EXPIRY_SECONDS = 60
@@ -127,6 +132,23 @@ func (c *OnCallUserCache) GetUserLock(user string) *sync.Mutex {
 		c.userLocks[user] = lock
 	}
 	return lock
+}
+
+func (c *OnCallUserCache) getCachedUser(login string) (*OnCallUser, bool) {
+	c.userCacheLock.RLock()
+	defer c.userCacheLock.RUnlock()
+	if time.Now().Before(c.userExpiry[login]) {
+		user, exists := c.userCache[login]
+		return user, exists
+	}
+	return nil, false
+}
+
+func (c *OnCallUserCache) setCachedUser(login string, user *OnCallUser) {
+	c.userCacheLock.Lock()
+	defer c.userCacheLock.Unlock()
+	c.userCache[login] = user
+	c.userExpiry[login] = time.Now().Add(USER_EXPIRY_SECONDS * time.Second)
 }
 
 func (a *App) GetUser(settings *OnCallPluginSettings, user *backend.User) (*OnCallUser, error) {
@@ -167,23 +189,25 @@ func (a *App) GetUser(settings *OnCallPluginSettings, user *backend.User) (*OnCa
 }
 
 func (a *App) GetUserForHeader(settings *OnCallPluginSettings, user *backend.User) (*OnCallUser, error) {
+	if user == nil {
+		return nil, errors.New("no user in the request context")
+	}
+
 	userLock := a.GetUserLock(user.Login)
 	userLock.Lock()
 	defer userLock.Unlock()
 
-	ue, expiryExists := a.userExpiry[user.Login]
-	if expiryExists && time.Now().Before(ue) {
-		ocu, userExists := a.userCache[user.Login]
-		if !userExists {
-			return nil, fmt.Errorf("user %s not found", user.Login)
-		}
-		return ocu, nil
+	if cachedUser, exists := a.getCachedUser(user.Login); exists {
+		return cachedUser, nil
 	}
 
-	onCallUser, err := a.GetUser(settings, user)
+	sharedUser, err := a.GetUser(settings, user)
 	if err != nil {
 		return nil, err
 	}
+	// copy the user before setting its teams and permissions, the original is shared through allUsersCache
+	userCopy := *sharedUser
+	onCallUser := &userCopy
 
 	// manually created service account with Admin role doesn't have permission to get user teams
 	if settings.ExternalServiceAccountEnabled {
@@ -199,8 +223,7 @@ func (a *App) GetUserForHeader(settings *OnCallPluginSettings, user *backend.Use
 		}
 	}
 
-	a.userCache[user.Login] = onCallUser
-	a.userExpiry[user.Login] = time.Now().Add(USER_EXPIRY_SECONDS * time.Second)
+	a.setCachedUser(user.Login, onCallUser)
 	return onCallUser, nil
 }
 
