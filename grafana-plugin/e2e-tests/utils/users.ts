@@ -81,6 +81,8 @@ export const loginAndWaitTillGrafanaIsLoaded = async ({ page, username }: { page
   await page.getByPlaceholder(/Password/i).fill(username);
   await page.locator('button[type="submit"]').click();
 
+  // wait for the redirection: the login page itself also says "Welcome to Grafana"
+  await page.waitForURL((url) => !url.pathname.startsWith('/login'));
   await page.getByText('Welcome to Grafana').waitFor();
   await page.waitForLoadState('networkidle');
 };

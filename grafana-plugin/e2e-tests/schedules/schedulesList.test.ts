@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures';
-import { generateRandomValue } from '../utils/forms';
+import { generateRandomValue, searchInRemoteFilters } from '../utils/forms';
 import { goToOnCallPage } from '../utils/navigation';
 import { createOnCallSchedule } from '../utils/schedule';
 
@@ -17,9 +17,7 @@ test('schedule calendar and list of schedules is correctly displayed', async ({ 
   await expect(nbOfSlotsInCalendar).toBeGreaterThan(0);
 
   // filter table to show only created schedule
-  await page.getByPlaceholder('Search or filter results...').click();
-  await page.keyboard.insertText(onCallScheduleName);
-  await page.keyboard.press('Enter');
+  await searchInRemoteFilters(page, onCallScheduleName);
   await page.waitForTimeout(2000);
 
   // schedules table displays details created schedule

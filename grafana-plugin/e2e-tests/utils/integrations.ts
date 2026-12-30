@@ -1,6 +1,6 @@
 import { Page, expect } from '@playwright/test';
 
-import { clickButton, generateRandomValue, selectDropdownValue } from './forms';
+import { clickButton, generateRandomValue, searchInRemoteFilters, selectDropdownValue } from './forms';
 import { goToOnCallPage } from './navigation';
 
 export const openCreateIntegrationModal = async (page: Page): Promise<void> => {
@@ -88,13 +88,7 @@ export const createIntegrationAndSendDemoAlert = async (
 
 export const filterIntegrationsTableAndGoToDetailPage = async (page: Page, integrationName: string): Promise<void> => {
   // filter the integrations page by the integration in question, then go to its detail page
-  await selectDropdownValue({
-    page,
-    selectType: 'grafanaSelect',
-    placeholderText: 'Search or filter results...',
-    value: integrationName,
-    pressEnterInsteadOfSelectingOption: true,
-  });
+  await searchInRemoteFilters(page, integrationName);
 
   await page.getByTestId('integrations-table').getByText(`${integrationName}`).click();
 };
@@ -108,10 +102,8 @@ export const searchIntegrationAndAssertItsPresence = async ({
   integrationName: string;
   visibleExpected?: boolean;
 }) => {
-  await page.getByPlaceholder('Search or filter results...').click();
+  await searchInRemoteFilters(page, integrationName);
   const integrationsTable = page.getByTestId('integrations-table');
-  await page.keyboard.insertText(integrationName);
-  await page.keyboard.press('Enter');
   await page.waitForTimeout(2000);
   const nbOfResults = await integrationsTable.getByText(integrationName).count();
   if (visibleExpected) {

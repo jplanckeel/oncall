@@ -2,11 +2,12 @@ import React from 'react';
 
 import { css, cx } from '@emotion/css';
 import { DateTime, dateTime, GrafanaTheme2 } from '@grafana/data';
-import { DatePickerWithInput, TimeOfDayPicker, useStyles2, Stack } from '@grafana/ui';
+import { DatePickerWithInput, useStyles2, Stack } from '@grafana/ui';
 import dayjs from 'dayjs';
 import { observer } from 'mobx-react';
 
 import { Text } from 'components/Text/Text';
+import { TimeOfDayInput } from 'components/TimeOfDayInput/TimeOfDayInput';
 import { getRotationFormStyles } from 'containers/RotationForm/RotationForm.styles';
 import { toDatePickerDate } from 'containers/Rotations/Rotations.helpers';
 import { toDateWithTimezoneOffset } from 'pages/schedule/Schedule.helpers';
@@ -79,7 +80,7 @@ export const DateTimePicker = observer(
             className={cx({ [styles.controlError]: Boolean(error) })}
             data-testid="date-time-picker"
           >
-            <TimeOfDayPicker disabled={disabled} value={getTimeValueInSelectedTimezone()} onChange={handleTimeChange} />
+            <TimeOfDayInput disabled={disabled} value={getTimeValueInSelectedTimezone()} onChange={handleTimeChange} />
           </div>
         </div>
         {error && <Text type="danger">{error}</Text>}

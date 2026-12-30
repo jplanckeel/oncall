@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { expect, Page } from '@playwright/test';
 import dayjs from 'dayjs';
 
 import { clickButton, selectDropdownValue } from './forms';
@@ -40,6 +40,8 @@ export const createRotation = async (page: Page, userName: string, isFirstSchedu
     value: userName,
   });
   await clickButton({ page, buttonText: 'Create' });
+  // the form is closed once the rotation is saved
+  await expect(page.getByTestId('rotation-form')).toBeHidden();
 };
 
 export interface OverrideFormDateInputs {

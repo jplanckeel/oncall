@@ -1,6 +1,6 @@
-import { Locator, expect, test } from '../fixtures';
+import { expect, test } from '../fixtures';
 import { createEscalationChain, EscalationStep } from '../utils/escalationChain';
-import { generateRandomValue } from '../utils/forms';
+import { generateRandomValue, setTimeOfDay } from '../utils/forms';
 
 test('escalation policy does not go back to "Default" after adding users to notify', async ({ adminRolePage }) => {
   const { page, userName } = adminRolePage;
@@ -26,31 +26,26 @@ test('from_time and to_time for "Continue escalation if current UTC time is in r
   // create escalation step w/ Continue escalation if current UTC time is in policy step
   await createEscalationChain(page, escalationChainName, EscalationStep.ContinueEscalationIfCurrentUTCTimeIsIn);
 
-  const _getFromTimeInput = () => page.locator('[data-testid="time-range-from"] >> input');
-  const _getToTimeInput = () => page.locator('[data-testid="time-range-to"] >> input');
-
-  const clickAndInputValue = async (locator: Locator, value: string) => {
-    // the first click opens up dropdown which contains the time selector scrollable lists
-    await locator.click();
-
-    // the second click focuses on the input where we can actually type the time instead, much easier
-    const actualInput = page.locator('input[class="rc-time-picker-panel-input"]');
-    await actualInput.click();
-    await actualInput.selectText();
-    await actualInput.fill(value);
-
-    // click anywhere to close the dropdown
-    await page.click('body');
-  };
+  const fromTimePicker = page.getByTestId('time-range-from');
+  const toTimePicker = page.getByTestId('time-range-to');
 
   // update from and to time values
-  await clickAndInputValue(_getFromTimeInput(), FROM_TIME);
-  await clickAndInputValue(_getToTimeInput(), TO_TIME);
+  const waitForSave = (field: 'from_time' | 'to_time', time: string) =>
+    page.waitForResponse((response) => {
+      const request = response.request();
+      return (
+        request.method() === 'PUT' &&
+        request.url().includes('/escalation_policies/') &&
+        request.postDataJSON()[field] === `${time}:00`
+      );
+    });
+  await Promise.all([waitForSave('from_time', FROM_TIME), setTimeOfDay(page, fromTimePicker, FROM_TIME)]);
+  await Promise.all([waitForSave('to_time', TO_TIME), setTimeOfDay(page, toTimePicker, TO_TIME)]);
 
   // reload and check that these values have been persisted
   await page.reload();
   await page.waitForLoadState('networkidle');
 
-  await expect(_getFromTimeInput()).toHaveValue(FROM_TIME);
-  await expect(_getToTimeInput()).toHaveValue(TO_TIME);
+  await expect(fromTimePicker.getByRole('combobox')).toHaveValue(FROM_TIME);
+  await expect(toTimePicker.getByRole('combobox')).toHaveValue(TO_TIME);
 });

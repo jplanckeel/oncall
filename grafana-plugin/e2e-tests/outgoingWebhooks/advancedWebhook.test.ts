@@ -32,10 +32,9 @@ test('create advanced webhook and check it is displayed on the list correctly', 
   await clickDropdownOption(page, 'Resolved');
 
   // Select integration
-  await webhooksFormDivs.filter({ hasText: 'Integrations' }).getByText('Choose').click();
+  await page.getByTestId('integrations-selector').getByRole('combobox').click();
   await page.keyboard.insertText(WEBHOOK_INTEGRATION_NAME.slice(0, -1));
-  await page.waitForTimeout(1000);
-  await page.getByText(WEBHOOK_INTEGRATION_NAME).click();
+  await clickDropdownOption(page, WEBHOOK_INTEGRATION_NAME, false);
 
   // Enter webhook URL
   await webhooksFormDivs.locator('.monaco-editor').first().click();
