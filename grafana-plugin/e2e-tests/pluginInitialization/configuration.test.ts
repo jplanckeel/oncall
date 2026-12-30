@@ -5,10 +5,9 @@ import { goToGrafanaPage } from '../utils/navigation';
 test.describe('Plugin configuration', () => {
   test('Admin user can see currently applied URL', async ({ adminRolePage: { page } }) => {
     await goToGrafanaPage(page, PLUGIN_CONFIG);
-    await page.waitForLoadState('networkidle');
-    const currentlyAppliedURL = await page.getByTestId('oncall-api-url-input').inputValue();
 
-    expect(currentlyAppliedURL).toBe('http://oncall-dev-engine:8080');
+    // the input is filled asynchronously, once the plugin settings are fetched
+    await expect(page.getByTestId('oncall-api-url-input')).toHaveValue('http://oncall-dev-engine:8080');
   });
 
   test('Admin user can see error when invalid OnCall API URL is entered and plugin is reconnected', async ({
@@ -16,10 +15,12 @@ test.describe('Plugin configuration', () => {
   }) => {
     await goToGrafanaPage(page, PLUGIN_CONFIG);
     await page.waitForLoadState('networkidle');
-    const correctURLAppliedByDefault = await page.getByTestId('oncall-api-url-input').inputValue();
+    const urlInput = page.getByTestId('oncall-api-url-input');
+    // the input is filled asynchronously, once the plugin settings are fetched
+    await expect(urlInput).not.toHaveValue('');
+    const correctURLAppliedByDefault = await urlInput.inputValue();
 
     // show client-side validation errors
-    const urlInput = page.getByTestId('oncall-api-url-input');
     await urlInput.fill('');
     await page.getByText('URL is required').waitFor();
     await urlInput.fill('invalid-url-format:8080');
